@@ -1081,7 +1081,7 @@ const LSWAP={ombro:{desenv:'landmine',pushpress:'landmine',supino:'supinoh',supi
  lombar:{terra:'pelvica',terrasumo:'pelvica',rackpull:'remapoiada',bomdia:'pelvicaun',remada:'remapoiada',pendlay:'remapoiada',cavalinho:'remapoiada',yates:'remapoiada',kroc:'remapoiada',stiff:'pelvicah',agach:'goblet',agachpausa:'goblet'},
  joelho:{bulgaro:'afundorev',passada:'afundorev',afundo:'afundorev',afundob:'afundorev',agachpausa:'goblet',stepup:'pelvica',agachfront:'goblet'}};
 let OB=null;
-function obInit(){const p=ST.prof;OB={step:0,name:p.name||'',age:p.age||'',h:p.h||'',sex:p.sex||'',bw:lastBw()||'',goal:p.goal&&p.goal!=='res'?p.goal:'hip',focus:p.focus||'',lvl:p.lvl0||'ini',days:+p.days||3,time:p.time||60,eq:p.eq||'bb',pull:p.pull===undefined?1:p.pull,lim:p.lim||[],plan:1}}
+function obInit(){const p=ST.prof;OB={step:0,name:p.name||'',age:p.age||'',h:p.h||'',sex:p.sex||'',bw:lastBw()||'',goal:(p.goals&&p.goals[0])||(p.goal&&p.goal!=='res'?p.goal:'hip'),goals:p.goals&&p.goals.length?[...p.goals]:[p.goal&&p.goal!=='res'?p.goal:'hip'],focus:p.focus||'',lvl:p.lvl0||'ini',days:+p.days||3,time:p.time||60,eq:p.eq||'bb',pull:p.pull===undefined?1:p.pull,lim:p.lim||[],plan:1}}
 function swapEq(id,o){const x=EX[id];if(!x)return null;if((o.eq==='db'&&x.eq==='bb')||(!o.pull&&x.eq==='bar')){const c=Object.keys(EX).find(k=>k!==id&&EX[k].g===x.g&&EX[k].comp===x.comp&&(o.eq!=='db'||EX[k].eq==='db')&&(o.pull||EX[k].eq!=='bar'))||Object.keys(EX).find(k=>EX[k].g===x.g&&(o.eq!=='db'||EX[k].eq==='db')&&(o.pull||EX[k].eq!=='bar'));return c||null}return id}
 function genProgram(o){const lv=o.lvl==='zero'?'ini':o.lvl;let base,why=[];
  const days=+o.days;
@@ -1095,6 +1095,7 @@ function genProgram(o){const lv=o.lvl==='zero'?'ini':o.lvl;let base,why=[];
  else if(days===4){base='ul';why.push('4 dias: superiores e inferiores duas vezes por semana, um dia de força e um de volume.')}
  else if(days===5){base=lv==='ava'?'int':lv==='int'?'abc':'ul';why.push(lv==='ava'?'5 dias e nível avançado: programa Intensivo 5 dias.':lv==='int'?'5 dias: ABC em rotação contínua (A, B, C, A, B…), cada grupo quase 2 vezes por semana.':'5 dias para iniciante: Upper/Lower em rotação, sem exagerar no volume.')}
  else{base=lv==='ini'?'ul':'ppl';why.push(lv==='ini'?'6 dias para iniciante: Upper/Lower em rotação, com recuperação garantida.':'6 dias: Push/Pull/Legs duas vezes por semana.')}
+ const gl=(o.goals||[]).slice(1).map(k=>(GOALS.find(x=>x[0]===k)||[])[1]).filter(Boolean);if(gl.length)why.push('Objetivos de apoio: '+gl.join(', ').toLowerCase()+'.'+((o.goals||[]).includes('def')?' A meta de calorias fica em déficit leve, para perder gordura sem perder força.':''));
  const P=PR[base];const maxEx={30:4,45:5,60:6,90:8}[o.time]||6;
  const fgB=o.focus&&o.focus!=='basicos'&&base!==o.focus?BEST.find(b=>b[1]===FOCUSB[o.focus]):null;
  if(fgB)why.push(`Para dar prioridade a ${FOCI.find(f=>f[0]===o.focus)[1].toLowerCase()}, entram exercícios extras desse grupo em dias alternados, logo no começo do treino, quando você está descansado.`);
@@ -1130,7 +1131,7 @@ function vInicio(){if(!OB)obInit();const o=OB,st=o.step,N=6;
  <label class="obf"><span>Idade</span><div class="unit"><input data-obi="age" inputmode="numeric" value="${esc(o.age)}" placeholder="0"><i>anos</i></div></label>
  <label class="obf"><span>Altura</span><div class="unit"><input data-obi="h" inputmode="numeric" value="${esc(o.h)}" placeholder="0"><i>cm</i></div></label>
  <label class="obf"><span>Peso</span><div class="unit"><input data-obi="bw" inputmode="decimal" value="${esc(o.bw)}" placeholder="0"><i>kg</i></div></label></div>${nav()}`;
- if(st===2)b=`<h1 class="obt">Qual é o seu principal objetivo?</h1><div class="obg">${GOALS.map(g=>chip('goal',g[0],g[1],g[2])).join('')}</div>${nav()}`;
+ if(st===2)b=`<h1 class="obt">Quais são os seus objetivos?</h1><p class="lead">Marque um ou mais. O primeiro que você marcar é o principal e define o tipo de programa; os outros entram como apoio.</p><div class="obg">${GOALS.map(g=>{const ix=(o.goals||[]).indexOf(g[0]);return `<button class="obc${ix>=0?' on':''}" data-obg="${g[0]}"><b>${g[1]}${ix===0&&o.goals.length>1?' <em class="obpri">principal</em>':''}</b><span>${g[2]}</span></button>`}).join('')}</div>${nav()}`;
  if(st===3)b=`<h1 class="obt">Algum músculo para dar prioridade?</h1><p class="lead">Ele recebe mais treino. Sem preferência, o corpo todo fica equilibrado.</p><div class="obg sm">${FOCI.map(f=>chip('focus',f[0],f[1])).join('')}</div>${nav()}`;
  if(st===4)b=`<h1 class="obt">Quantos dias e quanto tempo?</h1><h4>Dias por semana</h4><div class="obg xs">${[2,3,4,5,6].map(d=>chip('days',d,d+' dias')).join('')}</div><h4>Tempo por treino</h4><div class="obg xs">${[[30,'30 min'],[45,'45 min'],[60,'1 hora'],[90,'1h30 ou mais']].map(t=>chip('time',t[0],t[1])).join('')}</div>${nav()}`;
  if(st===5)b=`<h1 class="obt">Experiência e equipamento</h1><h4>Há quanto tempo você treina?</h4><div class="obg sm">${[['zero','Nunca treinei'],['ini','Menos de 1 ano'],['int','1 a 3 anos'],['ava','Mais de 3 anos']].map(l=>chip('lvl',l[0],l[1])).join('')}</div><h4>O que você tem disponível?</h4><div class="obg sm">${chip('eq','bb','Academia ou barra, anilhas, halteres e banco')}${chip('eq','db','Só halteres')}</div><h4>Tem barra fixa?</h4><div class="obg xs">${chip('pull',1,'Sim')}${chip('pull',0,'Não')}</div>${nav()}`;
@@ -1149,8 +1150,8 @@ function obTargets(o){const w=parseFloat(String(o.bw).replace(',','.')),h=+o.h,a
  const def=o.goal==='def',bulk=o.goal==='hip'||o.goal==='v';const kcal=Math.round(td*(def?0.82:bulk?1.08:1)/10)*10;const p=Math.round(w*(def?2.2:o.goal==='res'?1.6:1.8)),g=Math.round(w*.8),c=Math.max(0,Math.round((kcal-p*4-g*9)/4));
  return {kcal,p,g,c,w,fib:Math.round(kcal/1000*14),ml:Math.round(w*35/50)*50,why:why+(def?', −18% para definir':bulk?', +8% para ganhar massa':'')}}
 
-function obSave(){const o=OB,g=genProgram(o);const goal=o.goal==='v'?'hip':o.goal;const id='ideal';
- ST.prof=Object.assign({},ST.prof,{name:o.name.trim(),age:+o.age||'',h:+o.h||'',sex:o.sex||'',goal,lvl:o.lvl==='zero'?'ini':o.lvl,lvl0:o.lvl,days:+o.days,time:+o.time,eq:o.eq,pull:+o.pull,lim:o.lim,focus:o.focus,onb:1});
+function obSave(){const o=OB;o.goals=o.goals&&o.goals.length?o.goals:[o.goal||'hip'];o.goal=o.goals[0];const g=genProgram(o);const goal=o.goals.includes('def')?'def':(o.goal==='v'?'hip':o.goal);const id='ideal';
+ ST.prof=Object.assign({},ST.prof,{name:o.name.trim(),age:+o.age||'',h:+o.h||'',sex:o.sex||'',goal,lvl:o.lvl==='zero'?'ini':o.lvl,lvl0:o.lvl,days:+o.days,time:+o.time,eq:o.eq,pull:+o.pull,lim:o.lim,focus:o.focus,goals:[...o.goals],onb:1});
  ST.prof.custom=Object.assign({},ST.prof.custom,{[id]:{n:'Programa ideal'+(o.name?' de '+o.name.trim():''),desc:g.why.join(' '),days:g.days}});
  loadCustom();ST.prof.prog='c_'+id;selDay=null;
  const w=parseFloat(String(o.bw).replace(',','.'));if(w>20&&w<400){const d=today();ST.prof.bw=(ST.prof.bw||[]).filter(b=>b.d!==d).concat({d,kg:w})}
@@ -1505,8 +1506,9 @@ V.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.cpv){const [i,j]=t.dataset.cpv.split(':').map(Number);const dr=draft(ST.prof.prog,selDay);const a=adapt(getDay(ST.prof.prog,selDay).ex[i]);const pv=suggest(a.id,a).prev[j];if(pv){const s2=dr.x[i][j];s2.kg=pv[0];s2.r=pv[1];saveDrafts();const tr=t.closest('tr');tr.querySelector('[data-k="kg"]').value=pv[0];tr.querySelector('[data-k="r"]').value=pv[1]}return}
  if(t.dataset.fill!==undefined){const i=+t.dataset.fill,dr=draft(ST.prof.prog,selDay),f=dr.x[i][0];if(f.kg===''){toast('Preencha a 1ª série primeiro.');return}dr.x[i].forEach((q,j)=>{if(j&&!q.d){q.kg=f.kg;if(f.r!=='')q.r=f.r}});saveDrafts();route(true);return}
  if(t.dataset.ob){const [k,v]=t.dataset.ob.split(':');OB[k]=k==='days'||k==='time'||k==='pull'?+v:v;route(true);return}
+ if(t.dataset.obg){const k=t.dataset.obg;OB.goals=OB.goals||[];OB.goals=OB.goals.includes(k)?OB.goals.filter(x=>x!==k):[...OB.goals,k];OB.goal=OB.goals[0]||'hip';route(true);return}
  if(t.dataset.oblim){const k=t.dataset.oblim;OB.lim=OB.lim.includes(k)?OB.lim.filter(x=>x!==k):[...OB.lim,k];route(true);return}
- if(t.dataset.obnav){if(+t.dataset.obnav>0&&OB.step===1){const w=parseFloat(String(OB.bw).replace(',','.'));if(OB.bw!==''&&!(w>20&&w<400)){toast('Confira o peso em kg.');return}}const cb=$('#obplan');if(cb)OB.plan=cb.checked?1:0;OB.step=Math.max(0,Math.min(7,OB.step+(+t.dataset.obnav)));route();window.scrollTo(0,0);return}
+ if(t.dataset.obnav){if(+t.dataset.obnav>0&&OB.step===2&&!(OB.goals&&OB.goals.length)){toast('Marque pelo menos um objetivo.');return}if(+t.dataset.obnav>0&&OB.step===1){const w=parseFloat(String(OB.bw).replace(',','.'));if(OB.bw!==''&&!(w>20&&w<400)){toast('Confira o peso em kg.');return}}const cb=$('#obplan');if(cb)OB.plan=cb.checked?1:0;OB.step=Math.max(0,Math.min(7,OB.step+(+t.dataset.obnav)));route();window.scrollTo(0,0);return}
  if(t.dataset.obsave!==undefined){obSave();return}
  if(t.dataset.obskip!==undefined){OB=null;ST.prof.onb=1;saveProf();location.hash='#hoje';return}
  if(t.dataset.obstart!==undefined){OB=null;location.hash='#inicio';return}
