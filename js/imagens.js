@@ -7,7 +7,7 @@
    2. Acrescente o código na lista IMAGENS abaixo, entre aspas, com vírgula.
    Se o exercício tiver só uma imagem, use IMAGENS_UMA.
 */
-const VERSAO_APP = '1.2.0';
+const VERSAO_APP = '1.3.0';
 
 const IMAGENS = [
   'afundob',
@@ -45,6 +45,7 @@ const IMAGENS = [
   'landmine',
   'lateral',
   'latsent',
+  'martelo',
   'meadows',
   'passada',
   'pelvica',
@@ -60,6 +61,12 @@ const IMAGENS = [
   'remapoiada',
   'remsup',
   'renegada',
+  'rosca',
+  'rosca21',
+  'roscaalt',
+  'roscaconc',
+  'roscainc',
+  'spider',
   'stepup',
   'stiff',
   'sumo',
@@ -78,6 +85,7 @@ const IMAGENS = [
   'yates',
   'yraise',
   'zercher',
+  'zottman',
 ];
 
 const IMAGENS_UMA = ['encolhtras'];
