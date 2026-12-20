@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0b0d">
+<link rel="icon" href="img/icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="Treinos de musculação com barra e halteres, cardio, medidas e alimentação.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FORJA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="css/app.css">
+<title>FORJA</title>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#hoje" id="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg-em" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".55" stop-color="#e8452c"/><stop offset="1" stop-color="#c42f2a"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg-em)"/><path d="M7 17.5h22.5v1.6c0 2.7-2.2 4.4-5 4.4v3h2.6v3.5H13.4V26.5H16v-3c-3.5 0-6.3-2-7.2-4.6L7 17.5z" fill="#fff"/><path d="M20 6.5v5M14.5 8.8l2.2 3.2M25.5 8.8l-2.2 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>FORJA<small>treino inteligente</small></span></a>
+    <span class="sync" id="sync">Salvo neste aparelho</span>
+  </div>
+  <nav class="tabs scroll" id="tabs" aria-label="Seções">
+    <a href="#hoje">Hoje</a><a href="#personal">Personal</a><a href="#plano">Plano</a><a href="#programas">Programas</a><a href="#exercicios">Exercícios</a><a href="#cardio">Cardio</a><a href="#evolucao">Evolução</a><a href="#medidas">Medidas</a><a href="#alimentacao">Alimentação</a><a href="#dicas">Dicas</a><a href="#musica">Música</a><a href="#perfil">Perfil</a>
+  </nav>
+</header>
+<div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<main id="view" class="band" aria-live="polite"><p>Carregando seu treino…</p></main>
+
+<div id="rest" class="rest" hidden>
+  <div class="rt" id="rtime">0:00</div>
+  <div><div id="rlab" style="font-weight:600">Descanso</div><div class="rtrack"><i id="rbar"></i></div></div>
+  <div style="display:flex;gap:6px"><button id="radd">+15 s</button><button id="rskip">Pular</button></div>
+</div>
+<div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Detalhes do exercício"><button class="sec x" id="mclose">Fechar</button><div id="mbody"></div></div></div>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="js/imagens.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>
