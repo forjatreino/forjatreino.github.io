@@ -7,7 +7,7 @@
    2. Acrescente o código na lista IMAGENS abaixo, entre aspas, com vírgula.
    Se o exercício tiver só uma imagem, use IMAGENS_UMA.
 */
-const VERSAO_APP = '1.4.1';
+const VERSAO_APP = '1.4.2';
 
 const IMAGENS = [
   'afundob',
@@ -24,6 +24,7 @@ const IMAGENS = [
   'bulgaro',
   'cavalinho',
   'chinup',
+  'coice',
   'cossaco',
   'crucdec',
   'crucifixo',
@@ -39,6 +40,7 @@ const IMAGENS = [
   'flexaodec',
   'flexaoinc',
   'frances',
+  'francesb',
   'frontal',
   'goblet',
   'hackbb',
