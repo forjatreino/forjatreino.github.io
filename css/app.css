@@ -443,3 +443,9 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px rgba(255,90,31,.35)
 .bkw{display:block;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--card,#16181c);border:1px solid #ff5a1f;color:inherit;text-decoration:none;font-size:14px}
 .upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:#16181c;border:1px solid #2a2d33;color:#f2f2f2;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 .upd button{background:#ff5a1f;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:inherit;font-weight:600}
+
+/* Correção: botões de escolha selecionados (o tema sóbrio apagava o destaque) */
+.obc.on,.h0g article.on,.addx.on{border:1.5px solid #ff5a1f!important;background:#24170f!important}
+.obc.on b{color:#ff7a45}
+.obc{position:relative}
+.obc.on::after{content:"✓";position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:#ff5a1f;color:#fff;font:700 13px/22px Manrope,sans-serif;text-align:center}
