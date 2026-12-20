@@ -18,7 +18,7 @@
   };
   addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('sw.js');
+      const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
       if (reg.waiting && navigator.serviceWorker.controller) aviso(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const n = reg.installing;
