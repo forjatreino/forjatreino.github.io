@@ -451,3 +451,24 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px rgba(255,90,31,.35)
 .obc.on::after{content:"✓";position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:#ff5a1f;color:#fff;font:700 13px/22px Manrope,sans-serif;text-align:center}
 
 .obpri{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#ff5a1f;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+
+/* ficha e treino de hoje */
+.ficha h4{margin:18px 0 8px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.fc{background:#141518;border:1px solid #26282c;border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.fc span{font-size:12px;color:var(--mute)}.fc b{font-size:17px}.fc small{font-size:12px;color:var(--mute)}
+.imc{margin-top:14px;background:#141518;border:1px solid #26282c;border-radius:14px;padding:14px}
+.imch{display:flex;align-items:center;gap:10px}.imch span{color:var(--mute);font-size:13px}.imch b{font-family:Sora,sans-serif;font-size:30px}
+.imch em{font-style:normal;font-size:12px;font-weight:700;color:#111;border-radius:999px;padding:3px 10px}
+.imcbar{position:relative;height:10px;border-radius:99px;margin:12px 0 4px;background:linear-gradient(90deg,#5aa9ff 0 14%,#3ecf8e 14% 40%,#f5a400 40% 60%,#ff7a45 60% 80%,#e5484d 80%)}
+.imcbar i{position:absolute;top:-5px;width:4px;height:20px;border-radius:3px;background:#fff;transform:translateX(-2px);box-shadow:0 0 0 2px #0a0b0d}
+.imcl{display:flex;justify-content:space-between;padding:0 12% 0 14%;margin-bottom:6px}
+.fday{border:1px solid #26282c;border-radius:12px;padding:10px 12px;margin:8px 0;background:#141518}
+.fday summary{cursor:pointer}.flist{margin:10px 0 0;padding-left:20px;display:grid;gap:8px}
+.flist li span{display:block;font-size:13px;color:var(--mute)}
+.tlist h2{font-size:20px;margin:0 0 10px}.tlist ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tli{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#141518;border:1px solid #26282c;border-radius:12px;padding:12px;color:inherit;font:inherit}
+.tli .n{flex:0 0 28px;height:28px;border-radius:50%;background:#26282c;display:grid;place-items:center;font-weight:700;font-size:14px}
+.tlist li.ok .n{background:#ff5a1f;color:#fff}.tlist li.ok .tx>b{text-decoration:line-through;opacity:.7}
+.tli .tx{display:grid;gap:3px}.tli .tx>span{font-size:13px;color:var(--mute)}.tli .tx>span b{color:var(--ink,#f2f2f2)}
+.sug.est{border-left:3px solid #ff5a1f;padding-left:8px}
