@@ -601,3 +601,11 @@ details.manual>summary,details.lmore>summary{cursor:pointer;font-weight:700;min-
 .gpadv button{margin-top:4px}
 
 .gpadv .gpacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+
+/* rodada 10: só texto */
+.gpvoz{font-size:13px!important;font-weight:700;min-width:0!important;padding:0 10px}
+.gpx{width:auto!important;padding:0 12px;font-size:14px!important;font-weight:700}
+.icorow button span{display:none}.icorow button{min-height:46px;font-size:14px;font-weight:700;align-content:center}
+.gptip b:empty{display:none}.gpplb{font-size:12px!important;color:#ffb38f;text-decoration:underline;min-width:0!important}
+.tlrow.lean[hidden]{display:none!important}
+.gpf>button{flex:1}.gpf>[data-g=endnow],.gpf>[data-h=endnow]{flex:.8}
