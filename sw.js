@@ -1,6 +1,6 @@
 /* FORJA · service worker (uso offline e atualização).
    IMPORTANTE: sempre que publicar mudanças no app, aumente o número de VERSAO abaixo. */
-const VERSAO = 'forja-v1.16.4';
+const VERSAO = 'forja-v1.17.0';
 const IMG_CACHE = 'forja-img';
 // Imagens redesenhadas: saem do cache para o celular baixar a versão nova.
 const TROCADAS = ['polichinelo','agachsalto','skater','pularcorda','tuckjump'];

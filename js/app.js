@@ -491,7 +491,7 @@ let HG=null;
 function hgSeq(p){if(String(p).startsWith('hw_')){const h=HW[p.slice(3)],out=[];for(let v=0;v<h.v;v++)h.ex.forEach((id,i)=>{const last=v===h.v-1&&i===h.ex.length-1;out.push({id,s:h.w,h:1,r:v+1,rt:h.v,k:i+1,kt:h.ex.length});if(!last)out.push({s:h.r,nx:h.ex[(i+1)%h.ex.length]})});return out}
  return ctSeq(p).map(x=>Object.assign({},x))}
 function hgName(p){return String(p).startsWith('hw_')?HW[p.slice(3)].n:CARD[p].n}
-function hgOpen(p){if(CT.run)ctPause();HG={p,seq:hgSeq(p),i:-1,end:0,tot:10,pause:0,left:0,id:0,t0:0};
+function hgOpen(p){try{if(MU.auto&&MU.list.length&&!muOn())muPlay()}catch(e){}if(CT.run)ctPause();HG={p,seq:hgSeq(p),i:-1,end:0,tot:10,pause:0,left:0,id:0,t0:0};
  let el=document.getElementById('gp');if(!el){el=document.createElement('div');el.id='gp';el.setAttribute('role','dialog');document.body.appendChild(el);el.addEventListener('click',gpClick);el.addEventListener('change',gpChange)}
  el.setAttribute('aria-label','Cardio guiado');el.hidden=false;document.body.classList.add('gpon');ensureAC();try{if(!WL)wlOn(true)}catch(e){}hgStep(-1)}
 function hgStep(i){clearInterval(HG.id);HG.i=i;HG.lastB=0;if(i>=HG.seq.length){HG.ph='end';say('Concluído! Mandou bem.');beep1(880);try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}hgRender();return}
@@ -503,7 +503,7 @@ function hgTick(){if(!HG||HG.pause)return;const left=Math.max(0,Math.ceil((HG.en
  if(left===0){const nx=HG.seq[HG.i+1];beep1(nx&&nx.h?880:600);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}hgStep(HG.i+1)}}
 function hgRender(){const el=document.getElementById('gp');if(!el||!HG)return;const sq=HG.seq,N=sq.length,p=HG.p,isHW=String(p).startsWith('hw_');
  const nh=sq.filter(x=>x.h).length,dh=sq.slice(0,Math.max(0,HG.i+1)).filter(x=>x.h).length;
- const head=`<div class="gph"><button class="gpx" data-h="close" aria-label="Fechar">✕</button><span>${esc(hgName(p))}</span>${vozBtn('h')}<div class="gpprog"><i style="width:${Math.max(0,HG.i)/N*100}%"></i></div></div>`;
+ const head=`<div class="gph"><button class="gpx" data-h="close" aria-label="Fechar">✕</button><span>${esc(hgName(p))}</span><button class="gpvoz${muOn()?' muon':''}" data-mus aria-label="Música">🎵</button>${vozBtn('h')}<div class="gpprog"><i style="width:${Math.max(0,HG.i)/N*100}%"></i></div></div>`;
  if(HG.ph==='end'){const min=Math.max(1,Math.round(sq.reduce((t,x)=>t+x.s,0)/60));
   el.innerHTML=head+`<div class="gpbody gpend"><p class="kick">${isHW?'HIIT':'Cardio'}</p><h2>Concluído!</h2><div class="fgrid">${[['Tempo',min+' min'],[isHW?'Estímulos':'Blocos',nh]].map(([l,v])=>`<div class="fc"><span>${l}</span><b>${v}</b></div>`).join('')}</div><p class="small">Salve para registrar no histórico de cardio.</p></div><div class="gpf"><button class="sec" data-h="close">Sair sem salvar</button><button class="pri" data-h="save">Salvar</button></div>`;return}
  const cur=HG.i<0?null:sq[HG.i];let id=null,lab='',sub='',cls='';
@@ -533,7 +533,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 
 /* ---------- guiado: aquecimento, anilhas, RIR, bi-set, voz ---------- */
 function say(t){if(ST.prof.voz===false||!t)return;try{const S=window.speechSynthesis;if(!S)return;const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.05;
- const v=S.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang))||S.getVoices().find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;S.cancel();S.speak(u)}catch(e){}}
+ const v=S.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang))||S.getVoices().find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;S.cancel();MU.ut=u;muDuck(15000);u.onend=u.onerror=()=>{if(MU.ut===u)muDuck(450)};S.speak(u)}catch(e){}}
 const vozBtn=d=>`<button class="gpvoz" data-${d}="voz" aria-label="${ST.prof.voz===false?'Ligar voz':'Desligar voz'}">${ST.prof.voz===false?'🔇':'🔊'}</button>`;
 function gpPairs(A){const p={};for(let k=0;k<A.length;k++){if(A[k].tech==='ss'&&A[k+1]&&A[k+1].tech==='ss'){p[k]=k+1;p[k+1]=k;k++}}return p}
 function gpWkg(p,W,eq){if(eq==='bb')return p===0?20:Math.max(20,Math.round(W*p/2.5)*2.5);return Math.max(2,Math.round(W*p/2)*2)}
@@ -732,10 +732,87 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.dataset.tl!==undefined){const m=+t.dataset.tl,P=applyTime(ST.prof.prog,selDay,m);route(true);toast(m?`Treino ajustado para caber em ~${m} min (estimativa ${P.est} min).`:'Treino completo de volta.');return}
  if(t.dataset.unskip!==undefined){const dr=draft(ST.prof.prog,selDay);if(dr.skip)dr.skip[+t.dataset.unskip]=false;saveDrafts();route(true);return}
  const a=t.dataset.sy;if(a==='on')syConnect((document.getElementById('sytok')||{}).value);else if(a==='now')syncNow(true);else if(a==='off'){sySet(null);route(true);toast('Este aparelho foi desconectado. Os dados continuam aqui e no GitHub.')}},true);
+
+/* ---------- sugerir o treino de hoje ---------- */
+let SG={min:0,en:'n',alt:0};
+function sgGroups(days){const t=Date.now()-days*864e5,c={};for(const s of ST.ses)if(s.ts>=t)for(const e of s.ex){const x=EX[e.id];if(x)c[x.g]=(c[x.g]||0)+e.s.length}return c}
+function sgCompute(){const pk=ST.prof.prog,P=PR[pk],wk=avSets(7).cnt,rec=sgGroups(2),y=sgGroups(1),nd=nextDay(pk);
+ const res=P.days.map((d,di)=>{const A=getDay(pk,di).ex.map(adapt);let sc=0,tot=0;const gs={};
+  A.forEach(a=>{const g=EX[a.id].g;gs[g]=(gs[g]||0)+a.sets;tot+=a.sets});
+  for(const g in gs){const need=Math.max(0,Math.min(1,(12-(wk[g]||0))/12))+.15,fat=(rec[g]||0)>=6?.15:(rec[g]||0)>=3?.5:1;sc+=gs[g]*need*fat}
+  sc=sc/Math.max(1,tot)*100+(di===nd?8:0);
+  const low=Object.keys(gs).filter(g=>(wk[g]||0)<10).sort((a,b)=>(wk[a]||0)-(wk[b]||0)),tired=Object.keys(gs).filter(g=>(rec[g]||0)>=3);
+  return {di,n:d.n,sc,low,tired,gs}}).sort((a,b)=>b.sc-a.sc);
+ const k=wkStreak(),doneToday=ST.ses.some(s=>s.date===today()&&s.ex.length),yt=Object.values(y).reduce((a,b)=>a+b,0);
+ const rest=(SG.en==='c'&&(k.n>=k.m||yt>=12))||(res[0].sc<25&&SG.en!=='f');
+ return {res,k,doneToday,rest,yt}}
+function sgHTML(){const r=sgCompute(),b=r.res[SG.alt%r.res.length],en={c:'😴 Cansado',n:'🙂 Normal',f:'🔥 Disposto'};
+ const ask=`<p class="kick" style="margin-top:4px">Treino de hoje</p><h2 style="margin:4px 0 10px">✨ Sugestão do FORJA</h2>
+ <p class="small" style="margin:0 0 4px">Quanto tempo você tem?</p><div class="chips">${[0,30,45,60,75].map(m=>`<button class="chip" data-sgm="${m}" aria-pressed="${SG.min===m}">${m?m+' min':'Sem pressa'}</button>`).join('')}</div>
+ <p class="small" style="margin:10px 0 4px">Como está a energia?</p><div class="chips">${Object.entries(en).map(([k,v])=>`<button class="chip" data-sge="${k}" aria-pressed="${SG.en===k}">${v}</button>`).join('')}</div>`;
+ let out='';
+ if(r.doneToday)out+=`<p class="sgwarn">Você já salvou um treino hoje. Se for treinar de novo, prefira algo curto ou só cardio leve.</p>`;
+ if(r.rest&&!SG.alt)out+=`<div class="sgcard rest"><b>Sugestão: descanso ativo</b><p>${r.k.n>=r.k.m?`Você já cumpriu ${r.k.n} de ${r.k.m} treinos desta semana`:'Os músculos do seu plano ainda estão se recuperando'}${SG.en==='c'?' e a energia está baixa':''}. Hoje rende mais 20–30 min de cardio leve ou caminhada e alongamento.</p><div class="row"><a class="pri lnkb" href="#cardio" data-sgclose>Ver cardio leve</a><button class="sec" data-sgalt>Quero musculação mesmo assim</button></div></div>`;
+ else{const why=[];if(b.low.length)why.push(`Trabalha ${b.low.slice(0,3).join(', ')}, que ${b.low.length>1?'estão':'está'} abaixo de 10 séries na semana.`);
+  if(r.res.length>1&&r.res.some(x=>x.tired.length)&&!b.tired.length)why.push(`Poupa ${[...new Set(r.res.flatMap(x=>x.tired))].slice(0,3).join(', ')}, treinado${'s'} nas últimas 48 h.`);
+  if(b.tired.length)why.push(`Atenção: ${b.tired.join(', ')} já ${b.tired.length>1?'foram treinados':'foi treinado'} nas últimas 48 h. Vá com calma nesses exercícios.`);
+  if(b.di===nextDay(ST.prof.prog))why.push('É também o próximo dia na ordem do seu plano.');
+  const P=timePlan(getDay(ST.prof.prog,b.di).ex.map(adapt),SG.min),est=SG.min?P.est:Math.round(getDay(ST.prof.prog,b.di).ex.map(adapt).reduce((t,a)=>t+a.sets*(45+a.rest),0)/60);
+  why.push(SG.en==='c'?'Dia leve: uma série a menos por exercício e pare com 2–3 repetições sobrando.':SG.en==='f'?'Energia boa: dia de tentar bater recordes nos primeiros exercícios.':'Siga as cargas sugeridas pelo app.');
+  out+=`<div class="sgcard"><span class="small">Sugestão${SG.alt?' alternativa':''}</span><b class="sgn">${esc(b.n)}</b><span class="small">cerca de ${est} min${SG.en==='c'?' (menos, no modo leve)':''}</span><ul>${why.map(w=>`<li>${w}</li>`).join('')}</ul>
+  <div class="row"><button class="pri" data-sguse="${b.di}" data-sggo="1">▶ Começar guiado</button><button class="sec" data-sguse="${b.di}">Usar este treino</button>${r.res.length>1?'<button class="sec" data-sgalt>Outra opção</button>':''}</div></div>`}
+ return ask+out+`<p class="small" style="margin-top:10px">A sugestão olha as séries da semana por músculo, o que você treinou nas últimas 48 h, o tempo e a energia de hoje.</p><div class="row"><button class="sec" id="mclose2">Fechar</button></div>`}
+function sgOpen(){SG.alt=0;$('#mbody').innerHTML=sgHTML();$('#modal').hidden=false}
+function sgUse(di,go){const pk=ST.prof.prog;selDay=di;applyTime(pk,di,SG.min);if(SG.en==='c'){const dr=draft(pk,di);dr.x.forEach((x,i)=>{if(!gpSk(dr,i)&&x.length>2&&!x[x.length-1].d)x.pop()});saveDrafts()}
+ $('#modal').hidden=true;route(true);toast('Treino de hoje: '+PR[pk].days[di].n+(SG.en==='c'?' (modo leve)':''));if(go)setTimeout(()=>gpOpen({pk,di}),150)}
+/* ---------- música no app (volume abaixa na voz e nos bipes) ---------- */
+const MU={list:[],i:0,el:null,vol:.8,low:.2,cur:.8,dt:0,ft:0,ut:null,mem:{},shuf:false,url:''};
+try{const m=JSON.parse(localStorage.getItem('forja_mus')||'null');if(m){MU.list=m.list||[];MU.vol=m.vol??.8;MU.shuf=!!m.shuf;MU.cur=MU.vol;MU.auto=m.auto!==false}else MU.auto=true}catch(e){MU.auto=true}
+window.FORJA_MU=MU;const muHasDB=()=>typeof FDB!=='undefined'&&FDB.fotoPut;
+const muSave=()=>{try{localStorage.setItem('forja_mus',JSON.stringify({list:muHasDB()?MU.list:[],vol:MU.vol,shuf:MU.shuf,auto:MU.auto}))}catch(e){}};
+async function muBlob(id){if(MU.mem[id])return MU.mem[id];if(muHasDB()){try{return await FDB.fotoGet('mus:'+id)}catch(e){}}return null}
+async function muAdd(files){let n=0;for(const f of files){if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|ogg|wav|flac|opus)$/i.test(f.name))continue;const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{if(muHasDB())await FDB.fotoPut('mus:'+id,f);else MU.mem[id]=f;MU.list.push({id,n:f.name.replace(/\.[^.]+$/,'')});n++}catch(e){MU.mem[id]=f;MU.list.push({id,n:f.name.replace(/\.[^.]+$/,'')});n++}}
+ muSave();toast(n?`${n} música${n>1?'s':''} adicionada${n>1?'s':''}.`:'Nenhum arquivo de áudio reconhecido.');muPanel()}
+function muFade(to){clearInterval(MU.ft);if(!MU.el)return;const from=MU.el.volume,t0=performance.now(),d=220;MU.ft=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/d);try{MU.el.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k>=1)clearInterval(MU.ft)},25)}
+function muDuck(ms){if(!MU.el||MU.el.paused)return;if(MU.el.volume>MU.vol*MU.low+.01||MU.ft)muFade(MU.vol*MU.low);clearTimeout(MU.dt);MU.dt=setTimeout(()=>{MU.ft=0;muFade(MU.vol)},ms)}
+async function muPlay(i){if(!MU.list.length){toast('Adicione músicas primeiro.');return}if(i!=null)MU.i=(i+MU.list.length)%MU.list.length;const t=MU.list[MU.i],b=await muBlob(t.id);
+ if(!b){toast('Música não encontrada neste aparelho. Adicione de novo.');MU.list.splice(MU.i,1);muSave();muPanel();return}
+ if(!MU.el){MU.el=new Audio();MU.el.addEventListener('ended',()=>muNext());MU.el.addEventListener('play',muPaint);MU.el.addEventListener('pause',muPaint)}
+ if(MU.url)URL.revokeObjectURL(MU.url);MU.url=URL.createObjectURL(b);MU.el.src=MU.url;MU.el.volume=MU.vol;try{await MU.el.play()}catch(e){}
+ try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.n,artist:'FORJA · treino'});[['play',()=>MU.el.play()],['pause',()=>MU.el.pause()],['nexttrack',()=>muNext()],['previoustrack',()=>muPlay(MU.i-1)]].forEach(([a,f])=>navigator.mediaSession.setActionHandler(a,f))}}catch(e){}
+ muPaint()}
+function muNext(){if(MU.shuf&&MU.list.length>1){let j;do{j=Math.floor(Math.random()*MU.list.length)}while(j===MU.i);muPlay(j)}else muPlay(MU.i+1)}
+function muToggle(){if(!MU.el||!MU.el.src)return muPlay();MU.el.paused?MU.el.play().catch(()=>{}):MU.el.pause()}
+const muOn=()=>!!(MU.el&&!MU.el.paused);
+function muPaint(){document.querySelectorAll('[data-mus]').forEach(b=>{b.classList.toggle('muon',muOn())});const p=document.getElementById('mus');if(p&&!p.hidden)muPanel()}
+function muPanel(){let el=document.getElementById('mus');if(!el){el=document.createElement('div');el.id='mus';el.setAttribute('role','dialog');el.setAttribute('aria-label','Música no treino');document.body.appendChild(el);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b){if(e.target===el)el.hidden=true;return}e.stopPropagation();const m=b.dataset.m;
+   if(m==='close')el.hidden=true;else if(m==='toggle')muToggle();else if(m==='next')muNext();else if(m==='prev')muPlay(MU.i-1);else if(m==='shuf'){MU.shuf=!MU.shuf;muSave();muPanel()}
+   else if(m==='auto'){MU.auto=!MU.auto;muSave();muPanel()}else if(m==='clear'){if(b.dataset.arm){if(MU.el)MU.el.pause();MU.list.forEach(t=>{delete MU.mem[t.id];try{FDB.fotoDel('mus:'+t.id)}catch(e){}});MU.list=[];muSave();muPanel()}else{b.dataset.arm=1;b.textContent='Confirmar?'}}
+   else if(m.startsWith('p:'))muPlay(+m.slice(2));else if(m.startsWith('x:')){const k=+m.slice(2),t=MU.list[k];if(t){try{FDB.fotoDel('mus:'+t.id)}catch(e){}delete MU.mem[t.id];MU.list.splice(k,1);if(k<MU.i)MU.i--;muSave();muPanel()}}});
+  el.addEventListener('input',e=>{if(e.target.id==='muvol'){MU.vol=+e.target.value;if(MU.el)MU.el.volume=MU.vol;muSave()}});
+  el.addEventListener('change',e=>{if(e.target.id==='mufile'&&e.target.files.length){muAdd([...e.target.files]);e.target.value=''}})}
+ const t=MU.list[MU.i];el.hidden=false;
+ el.innerHTML=`<div class="mucard"><div class="muh"><b>🎵 Música no treino</b><button class="gpx" data-m="close" aria-label="Fechar">✕</button></div>
+ ${MU.list.length?`<p class="munow">${muOn()?'Tocando':'Pausado'}: <b>${esc(t?t.n:'')}</b></p><div class="row muctl"><button class="sec" data-m="prev" aria-label="Anterior">⏮</button><button class="pri" data-m="toggle">${muOn()?'❚❚ Pausar':'▶ Tocar'}</button><button class="sec" data-m="next" aria-label="Próxima">⏭</button><button class="sec" data-m="shuf" aria-pressed="${MU.shuf}">🔀</button></div>
+ <label class="small">Volume<input id="muvol" type="range" min="0.05" max="1" step="0.05" value="${MU.vol}"></label>
+ <ol class="mulist">${MU.list.map((x,k)=>`<li class="${k===MU.i?'on':''}"><button class="mini" data-m="p:${k}">${esc(x.n)}</button><button class="mini" data-m="x:${k}" aria-label="Remover ${esc(x.n)}">✕</button></li>`).join('')}</ol>`:'<p class="small">Escolha músicas salvas no seu celular (MP3, M4A…). Elas tocam dentro do app e o volume abaixa sozinho quando a voz fala ou o bipe toca.</p>'}
+ <div class="row"><label class="sec up">+ Adicionar músicas<input id="mufile" type="file" accept="audio/*" multiple hidden></label>${MU.list.length?'<button class="mini" data-m="clear">Remover todas</button>':''}</div>
+ <label class="muauto"><input type="checkbox" data-m="auto" ${MU.auto?'checked':''}> Começar a tocar sozinha no treino guiado e no HIIT</label>
+ <p class="small">${muHasDB()?'As músicas ficam guardadas neste aparelho (não vão para o backup nem para a sincronização).':'Nesta versão as músicas valem só enquanto a página estiver aberta.'} Spotify e YouTube tocam em outro app e o FORJA não consegue mexer no volume deles.</p></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sgopen],[data-sgm],[data-sge],[data-sgalt],[data-sguse],[data-sgclose],[data-mus]');if(!t)return;
+ if(t.dataset.sgclose!==undefined){$('#modal').hidden=true;return}e.preventDefault();e.stopPropagation();
+ if(t.dataset.mus!==undefined){muPanel();return}
+ if(t.dataset.sgopen!==undefined){sgOpen();return}
+ if(t.dataset.sgm!==undefined){SG.min=+t.dataset.sgm;SG.alt=0;$('#mbody').innerHTML=sgHTML();return}
+ if(t.dataset.sge!==undefined){SG.en=t.dataset.sge;SG.alt=0;$('#mbody').innerHTML=sgHTML();return}
+ if(t.dataset.sgalt!==undefined){SG.alt++;$('#mbody').innerHTML=sgHTML();return}
+ if(t.dataset.sguse!==undefined)sgUse(+t.dataset.sguse,!!t.dataset.sggo)},true);
 /* ---------- modo treino guiado ---------- */
 let GP=null;
 function gpStep(eq){return eq==='bb'?2.5:eq==='db'?2:1}
-function gpOpen(o){if(HG)return;o=o||{pk:ST.prof.prog,di:selDay};GP={src:o};const {D,dr}=gpCtx();const A=D.ex.map(adapt);
+function gpOpen(o){if(HG)return;try{if(MU.auto&&MU.list.length&&!muOn())muPlay()}catch(e){}o=o||{pk:ST.prof.prog,di:selDay};GP={src:o};const {D,dr}=gpCtx();const A=D.ex.map(adapt);
  let i=dr.x.findIndex((s,k)=>!gpSk(dr,k)&&!s.every(q=>q.d));if(i<0)i=A.length;
  Object.assign(GP,{i,ph:i<A.length?'prep':'end',end:0,tot:0,id:0,pause:0,left:0});
  let el=document.getElementById('gp');if(!el){el=document.createElement('div');el.id='gp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Treino guiado');document.body.appendChild(el);
@@ -778,7 +855,7 @@ function gpRender(){const el=document.getElementById('gp');if(!el||!GP)return;co
  else if(wuP)panel=`<div class="gpp"><b class="gpmid">Aquecimento ${wj+1} de ${wu.length}</b><span>${wu[wj].r} reps com ${fmt(gpWkg(wu[wj].p,W0,x.eq))} kg · leve, não conta no volume</span><button class="pri big" data-g="done">Aquecimento feito ✓</button><button class="mini" data-g="skipwu">Pular aquecimento</button></div>`;
  else panel=done?`<div class="gpp"><b class="gpmid">Exercício concluído ✓</b><span>${GP.i+1<N?'Próximo: '+esc(EX[A[GP.i+1].id].n):'Último exercício do treino'}</span></div>`
   :`<div class="gpp"><b class="gpmid">Série ${cur+1} de ${sets.length}</b><span>${rng} reps · descanso depois: ${a.rest<60?a.rest+' s':mmss(a.rest)}</span><button class="pri big" data-g="done">Série feita ✓</button></div>`;
- el.innerHTML=`<div class="gph"><button class="gpx" data-g="close" aria-label="Fechar treino guiado">✕</button><span>Exercício ${GP.i+1}/${N}</span><button class="gpvoz" data-g="tour" aria-label="Como usar o treino guiado">?</button>${vozBtn('g')}<div class="gpprog"><i style="width:${GP.i/N*100}%"></i></div></div>
+ el.innerHTML=`<div class="gph"><button class="gpx" data-g="close" aria-label="Fechar treino guiado">✕</button><span>Exercício ${GP.i+1}/${N}</span><button class="gpvoz" data-g="tour" aria-label="Como usar o treino guiado">?</button><button class="gpvoz${muOn()?' muon':''}" data-mus aria-label="Música">🎵</button>${vozBtn('g')}<div class="gpprog"><i style="width:${GP.i/N*100}%"></i></div></div>
  <div class="gpbody"><div class="gpt1"><div><h2>${esc(x.n)}</h2><p class="small">${esc(x.m)}${x.m2?', '+esc(x.m2):''}</p></div><button class="gpi" data-show="${a.id}" aria-label="Como fazer">i</button></div>
  <div class="gpm">${media(a.id)}</div>
  <p class="gpmeta">${a.sets} × ${rng} reps · descanso ${a.rest<60?a.rest+' s':mmss(a.rest)} · Vel. C/E ${cadTxt(a.cad)}${a.tech&&pp===undefined?` · <span class="tag">${TECH[a.tech].n}</span>`:''}${pp!==undefined?` · <span class="tag bs">Bi-set ${pp>GP.i?'1/2':'2/2'} com ${esc(EX[A[pp].id].n)}</span>`:''}</p>
@@ -835,8 +912,9 @@ function vHoje(){
  let h=banner('ban_treino')+bkWarn()+whereStrip()+missionsCard()+weekStrip()+`<section class="hero"><div><p class="kick">${hello}${esc(P.n)} · ${esc(P.d)}</p><h1>${esc(D.n)}</h1>
  <p class="lead">${nex} exercícios · ${nsets} séries · cerca de ${mins} min · ${rir()}</p>
  <div class="chips" role="group" aria-label="Escolher o treino do dia">${P.days.map((d,i)=>`<button class="chip" data-day="${i}" aria-pressed="${i===selDay}">${esc(d.n)}</button>`).join('')}</div>
+ <button class="sec sgbtn" data-sgopen>✨ Sugerir o treino de hoje</button>
  <div class="tlrow" role="group" aria-label="Tempo disponível hoje"><span>⏱ Tempo hoje:</span>${[0,30,45,60,75].map(m=>`<button class="chip" data-tl="${m}" aria-pressed="${(dr.tl||0)===m}">${m?m+' min':'Completo'}</button>`).join('')}</div>
- <button class="pri" id="gpgo">▶ Começar treino guiado</button><div class="row"><button class="pri" id="finish">Concluir e salvar treino</button><button class="sec" id="reset">Recomeçar</button><button class="sec" id="wl" aria-pressed="${!!WL}">${WL?'Tela acesa ✓':'Manter tela acesa'}</button>${plOk()?`<a class="sec lnkb" href="${esc(ST.prof.pl)}" target="_blank" rel="noopener">♪ Minha playlist</a>`:`<a class="sec lnkb" href="#musica">♪ Música</a>`}</div>
+ <button class="pri" id="gpgo">▶ Começar treino guiado</button><div class="row"><button class="pri" id="finish">Concluir e salvar treino</button><button class="sec" id="reset">Recomeçar</button><button class="sec" id="wl" aria-pressed="${!!WL}">${WL?'Tela acesa ✓':'Manter tela acesa'}</button>${plOk()?`<a class="sec lnkb" href="${esc(ST.prof.pl)}" target="_blank" rel="noopener">♪ Minha playlist</a>`:`<a class="sec lnkb" href="#musica">♪ Música</a>`}<button class="sec" data-mus>🎵 Tocar no app</button></div>
  <p class="tiph"><b>Dica do dia:</b> ${tipToday()[1]}</p></div>
  <div class="hfig">${media(A[ci].id)}<p class="cap"><span>${cur<0?'Tudo feito!':'Agora: '+esc(EX[A[ci].id].n)}</span><small>${IMG[A[ci].id]?'Toque no exercício para ver dicas':'Silhueta clara = posição final'}</small></p></div></section>`;
  h+=todayList(A,dr)+prePanel(dr);if(used.length)h+=techBox(used,A);
@@ -968,7 +1046,7 @@ const cTotal=p=>{const c=CARD[p];return c.w?Math.round((c.k*c.w+(c.k-1)*c.r)/60)
 let CT={p:null,seq:[],i:0,left:0,end:0,run:false,done:false,id:0};
 const ctSeq=p=>{if(p==='wu')return wuSeq();if(p==='cd')return cdSeq();if(String(p).startsWith('hw_'))return hwSeq(p.slice(3));const c=CARD[p];return c.w?Array.from({length:c.k*2-1},(_,i)=>i%2?{l:'Leve / pausa',s:c.r}:{l:'Forte!',s:c.w,h:1,n:i/2+1}):[{l:'Ritmo constante',s:c.dur*60,h:1}]};
 function ensureAC(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-function beep1(f){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f||660;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch(e){}}
+function beep1(f){try{muDuck(800)}catch(e){}try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f||660;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch(e){}}
 function ctStart(p){if(CT.p!==p||CT.done){clearInterval(CT.id);const s=ctSeq(p);CT={p,seq:s,i:0,left:s[0].s,end:0,run:false,done:false,id:0}}CT.run=true;CT.end=Date.now()+CT.left*1000;clearInterval(CT.id);CT.id=setInterval(ctTick,250);ctPaint()}
 function ctPause(){if(!CT.run)return;CT.left=Math.max(0,Math.ceil((CT.end-Date.now())/1000));CT.run=false;clearInterval(CT.id);ctPaint()}
 function ctReset(){clearInterval(CT.id);CT={p:null,seq:[],i:0,left:0,end:0,run:false,done:false,id:0};ctPaint()}
@@ -1014,7 +1092,7 @@ const MOODS=[
  ['Alongamento e volta à calma','Lo-fi e acústico para baixar a frequência cardíaca depois do treino.','lofi relaxar alongamento','#62666d']];
 const SONGS=[['Eye of the Tiger','Survivor'],['Till I Collapse','Eminem'],['Lose Yourself','Eminem'],['Remember the Name','Fort Minor'],['Stronger','Kanye West'],['Can\'t Be Touched','Roy Jones Jr.'],['Thunderstruck','AC/DC'],['Enter Sandman','Metallica'],['X Gon\' Give It to Ya','DMX'],['Believer','Imagine Dragons'],['Centuries','Fall Out Boy'],['Titanium','David Guetta e Sia'],['Levels','Avicii'],['Sail','AWOLNATION'],['Vida Loka, Parte II','Racionais MC\'s'],['Diário de um Detento','Racionais MC\'s']];
 const plOk=()=>/^https:\/\/\S+$/.test(ST.prof.pl||'');
-function vMusica(){return `<h1 class="sh">Música</h1><p class="sub">Os botões abrem a busca no Spotify ou no YouTube, em outra aba. Deixe a música tocando lá e volte para registrar as séries.</p>
+function vMusica(){return `<h1 class="sh">Música</h1><section class="panel"><h2>🎵 Tocar dentro do app</h2><p class="small">Use músicas do seu celular. O volume abaixa sozinho quando a voz do treino guiado fala ou o bipe toca, e volta logo depois.</p><button class="pri" data-mus>Abrir o player</button></section><p class="sub">Os botões abrem a busca no Spotify ou no YouTube, em outra aba. Deixe a música tocando lá e volte para registrar as séries.</p>
  ${plOk()?`<section class="panel"><h2>Sua playlist</h2><a class="pri lnkb" href="${esc(ST.prof.pl)}" target="_blank" rel="noopener">Abrir minha playlist</a></section>`:`<p class="small" style="margin-bottom:18px">Tem uma playlist favorita? Cole o link dela na aba Perfil e ela aparece aqui e no treino do dia.</p>`}
  <div class="tech">${MOODS.map(m=>`<article class="mood" style="--mc:${m[3]}"><h3>${m[0]}</h3><p>${m[1]}</p><div class="row"><a class="sec lnkb" href="${sp(m[2])}" target="_blank" rel="noopener">Spotify</a><a class="sec lnkb" href="${yt(m[2])}" target="_blank" rel="noopener">YouTube</a></div></article>`).join('')}</div>
  <section class="panel" style="margin-top:20px"><h2>Clássicos de academia</h2><table class="data"><tbody>${SONGS.map(s=>`<tr><td><b>${esc(s[0])}</b><br><span class="small">${esc(s[1])}</span></td><td class="n"><a href="${sp(s[0]+' '+s[1])}" target="_blank" rel="noopener">Spotify</a> · <a href="${yt(s[0]+' '+s[1])}" target="_blank" rel="noopener">YouTube</a></td></tr>`).join('')}</tbody></table></section>
