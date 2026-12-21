@@ -1,7 +1,9 @@
 /* FORJA · service worker (uso offline e atualização).
    IMPORTANTE: sempre que publicar mudanças no app, aumente o número de VERSAO abaixo. */
-const VERSAO = 'forja-v1.16.0';
+const VERSAO = 'forja-v1.16.1';
 const IMG_CACHE = 'forja-img';
+// Imagens redesenhadas: saem do cache para o celular baixar a versão nova.
+const TROCADAS = ['polichinelo','agachsalto','skater','pularcorda','tuckjump'];
 
 const BASE = [
   './',
@@ -47,6 +49,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k !== VERSAO && k !== IMG_CACHE) await caches.delete(k);
+    try { const ic = await caches.open(IMG_CACHE); for (const req of await ic.keys()) if (TROCADAS.some(id => req.url.includes('/img/ex/' + id + '-'))) await ic.delete(req); } catch (err) {}
     await self.clients.claim();
   })());
 });
