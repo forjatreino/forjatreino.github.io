@@ -543,3 +543,17 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px rgba(255,90,31,.35)
 .sug.stall{border-left-color:#e0a100!important;background:rgba(224,161,0,.10)!important}
 .stallp .stl{display:grid;gap:2px;padding:10px 0;border-top:1px solid #2a2d33}.stallp .stl small{color:#9aa0a6}
 .stallbtn{margin:6px 0 4px}
+
+/* rodada 4 */
+.tlrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}.tlrow>span{font-weight:700;margin-right:4px}
+.ex.skipd{opacity:.5}.skipn{margin:4px 0}.ex.skipd .skipn{opacity:1}
+.gphist{background:#17191c;border:1px solid #2c2f34;border-radius:12px;padding:8px 12px;margin:10px 0}.gphist summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.ghsp{width:100%;height:56px;display:block;margin:6px 0}.ghl>div{display:grid;grid-template-columns:52px 1fr auto auto;gap:8px;padding:6px 0;border-top:1px solid #2a2d33;font-size:14px;align-items:center}.ghl small{color:#9aa0a6}
+.gptools select[data-grst]{max-width:190px}
+#tour{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.tcard{background:#16181b;border:1px solid #2c2f34;border-radius:22px;max-width:420px;width:100%;padding:24px;text-align:center;color:#fff}
+.tcard .tic{font-size:52px}.tcard h2{margin:8px 0}.tcard p{color:#cfd3d8;line-height:1.5}.tcard .row{justify-content:center;margin-top:14px}
+.tdots{display:flex;gap:6px;justify-content:center;margin-top:12px}.tdots i{width:8px;height:8px;border-radius:50%;background:#3a3d42}.tdots i.on{background:#ff5a1f;width:22px;border-radius:5px}
+
+.gph .gpvoz[data-g=tour]+.gpvoz{margin-left:6px}
+#sypanel code{background:#22252a;padding:1px 5px;border-radius:5px}

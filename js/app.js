@@ -365,9 +365,9 @@ const setSync=t=>{$('#sync').textContent=t};
 let pt=0;const persist=()=>{try{localStorage.setItem('bh_state',JSON.stringify(ST))}catch(e){}clearTimeout(pt);pt=setTimeout(()=>{FDB.set('state',JSON.parse(JSON.stringify(ST))).catch(()=>{})},600)};
 let dt=0;const saveDrafts=()=>{clearTimeout(dt);dt=setTimeout(()=>{try{localStorage.setItem('bh_drafts',JSON.stringify(DR))}catch(e){}},400)};
 const dbErr=()=>{};
-function saveProf(){persist();if(REF){const body=JSON.parse(JSON.stringify(ST.prof));qp=qp.then(()=>REF.set(body)).catch(dbErr)}}
-function saveSes(s){persist();if(COL)COL.doc(s.id).set(JSON.parse(JSON.stringify(s))).catch(dbErr)}
-function delSes(id){persist();if(COL)COL.doc(id).delete().catch(dbErr)}
+function saveProf(){ST.prof._mt=Date.now();persist();syLater(5000);if(REF){const body=JSON.parse(JSON.stringify(ST.prof));qp=qp.then(()=>REF.set(body)).catch(dbErr)}}
+function saveSes(s){persist();syLater(2500);if(COL)COL.doc(s.id).set(JSON.parse(JSON.stringify(s))).catch(dbErr)}
+function delSes(id){ST.prof.delSes=[...(ST.prof.delSes||[]),id].slice(-500);ST.prof._mt=Date.now();persist();syLater(2500);if(COL)COL.doc(id).delete().catch(dbErr)}
 (async()=>{
  await 0;IMG={};for(const id of IMAGENS){if(EX[id])IMG[id]={a:'img/ex/'+id+'-a.webp',b:'img/ex/'+id+'-b.webp'}}
  for(const id of IMAGENS_UMA||[]){if(EX[id])IMG[id]={a:'img/ex/'+id+'-a.webp'}}
@@ -390,6 +390,7 @@ function adapt(e){let [id,sets,min,max,rest,tech,cad]=e;const p=ST.prof,ps=planS
   else if(p.goal==='res'){min+=4;max+=5;rest=Math.max(45,rest-45)}
   else if(p.goal==='def'&&!cp){rest=Math.max(20,rest-15)}
   if(p.lvl==='ini')sets=Math.min(sets,3);if(p.lvl==='ava'&&!EX[id].comp)sets+=1;}
+ {const rx=(ST.prof.restx||{})[id];if(rx)rest=+rx}
  return {id,sets,min,max,rest,tech:TECH[tech]?tech:'',cad:cad||'1/2'}}
 const rir=()=>ST.prof.lvl==='ini'?'RIR 2–3':ST.prof.goal==='for'?'RIR 1–2':'RIR 0–2';
 function hist(id,cl){return ST.ses.filter(s=>s.ex.some(e=>e.id===id&&(cl===undefined||!!e.cl===cl))).sort((a,b)=>b.ts-a.ts)}
@@ -551,8 +552,8 @@ function gpAfter(a,sets,A,dr){const i=GP.i,pr=gpPairs(A),p=pr[i];
   if(p>i&&pLeft){GP.i=p;GP.ph='set';say('Agora, sem descanso: '+EX[A[p].id].n);gpRender();return}
   if(p<i&&pLeft){GP.next={i:p};gpTimer(a.rest,'rest');return}
   if(meLeft){gpTimer(a.rest,'rest');return}
-  const nx=Math.max(i,p)+1;if(nx<A.length){GP.next={i:nx};gpTimer(Math.min(a.rest,120),'rest')}else{GP.ph='end';say('Treino concluído! Mandou bem.');gpRender()}return}
- if(sets.every(q=>q.d)){if(i+1<A.length){GP.next={i:i+1};gpTimer(Math.min(a.rest,120),'rest')}else{GP.ph='end';say('Treino concluído! Mandou bem.');gpRender()}}else gpTimer(a.rest,'rest')}
+  const nx=gpNx(dr,Math.max(i,p));if(nx<A.length){GP.next={i:nx};gpTimer(Math.min(a.rest,120),'rest')}else{GP.ph='end';say('Treino concluído! Mandou bem.');gpRender()}return}
+ if(sets.every(q=>q.d)){const nx1=gpNx(dr,i);if(nx1<A.length){GP.next={i:nx1};gpTimer(Math.min(a.rest,120),'rest')}else{GP.ph='end';say('Treino concluído! Mandou bem.');gpRender()}}else gpTimer(a.rest,'rest')}
 
 /* ---------- semana, constância, conquistas e cartão ---------- */
 function wkMeta(){const P=PR[ST.prof.prog];return Math.max(1,Math.min(7,+ST.prof.days||(P?P.days.length:3)))}
@@ -659,17 +660,89 @@ function exportCSV(){if(!ST.ses.length){toast('Ainda não há treinos para expor
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-csv],[data-stall]');if(!t)return;e.preventDefault();e.stopPropagation();
  if(t.dataset.csv!==undefined){exportCSV();return}
  const i=+t.dataset.stall,dr=draft(ST.prof.prog,selDay),a=adapt(getDay(ST.prof.prog,selDay).ex[i]),sg=suggest(a.id,a);if(sg.stall){dr.x[i].forEach(q=>{if(!q.d)q.kg=sg.stall.back});saveDrafts();route(true);toast('Carga recuada para '+fmt(sg.stall.back)+' kg.')}},true);
+
+/* ---------- tempo disponível ---------- */
+function timePlan(A,min){const sets=A.map(a=>a.sets),skip=A.map(()=>false);if(!min)return {sets,skip,est:0};
+ const tot=()=>A.reduce((t,a,i)=>skip[i]?t:t+sets[i]*(45+a.rest),0)/60+5;
+ const iso=A.map((a,i)=>i).filter(i=>!EX[A[i].id].comp).reverse(),cmp=A.map((a,i)=>i).filter(i=>EX[A[i].id].comp).reverse();
+ for(const i of iso)while(tot()>min&&sets[i]>2)sets[i]--;
+ for(const i of iso)if(tot()>min&&skip.filter(x=>!x).length>2)skip[i]=true;
+ for(const i of cmp)while(tot()>min&&sets[i]>2)sets[i]--;
+ for(const i of cmp.slice(0,-2))if(tot()>min)skip[i]=true;
+ return {sets,skip,est:Math.round(tot())}}
+function applyTime(pk,di,min){const D=getDay(pk,di),dr=draft(pk,di),A=D.ex.map(adapt),P=timePlan(A,min);dr.tl=min;dr.skip=P.skip;
+ A.forEach((a,i)=>{const x=dr.x[i],t=P.sets[i];while(x.length>t&&!x[x.length-1].d)x.pop();if(x.length<t){const f=freshSets(D.ex[i]);while(x.length<t)x.push(f[x.length]||{kg:x.length?x[x.length-1].kg:'',r:'',d:0})}});
+ saveDrafts();return P}
+const gpSk=(dr,i)=>!!(dr.skip&&dr.skip[i]);
+function gpNx(dr,i,dir){dir=dir||1;let j=i+dir;while(j>=0&&j<dr.x.length&&gpSk(dr,j))j+=dir;return j}
+/* ---------- histórico do exercício no guiado ---------- */
+window.GPH=window.GPH||false;
+function exHist(id,cl){const h=hist(id,cl).slice(0,5);if(!h.length)return '';const rows=h.map(s=>{const q=setsOf(s,id,cl);return {d:s.date,q,top:Math.max(...q.map(x=>x[0])),e:Math.max(...q.map(x=>e1(x[0],x[1])))}});
+ const ch=[...rows].reverse(),mx=Math.max(...ch.map(r=>r.e)),mn=Math.min(...ch.map(r=>r.e)),W=260,H=56,pts=ch.map((r,k)=>[ch.length>1?8+k*(W-16)/(ch.length-1):W/2,H-8-(mx>mn?(r.e-mn)/(mx-mn)*(H-16):(H-16)/2)]);
+ const svg=`<svg viewBox="0 0 ${W} ${H}" class="ghsp" aria-hidden="true"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff5a1f" stroke-width="3" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ff5a1f"/>`).join('')}</svg>`;
+ return `<details class="gphist"${window.GPH?' open':''} ontoggle="window.GPH=this.open"><summary>📈 Últimas ${h.length} ${h.length>1?'vezes':'vez'} neste exercício</summary>${ch.length>1?svg+'<p class="small" style="margin:0 0 6px">Linha = força estimada (1RM) de cada treino.</p>':''}
+ <div class="ghl">${rows.map(r=>`<div><span>${pdate(r.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span><b>${r.q.map(x=>x[1]).join(' / ')} reps</b><span>${fmt(r.top)} kg</span><small>1RM ${fmt(r.e,0)}</small></div>`).join('')}</div></details>`}
+/* ---------- tutorial ---------- */
+const TOUR=[['🎯','Um exercício por tela','A imagem mostra o movimento. Logo abaixo ficam as séries com repetições e carga: ajuste com − e +. “Voltar” e “Próximo” trocam de exercício.'],
+ ['🏋️','Aquecimento e anilhas','As linhas “Aq” são o aquecimento: leves e fora do volume. Toque no número da carga para ver quais anilhas colocar em cada lado da barra.'],
+ ['⏱️','Série feita, descanso automático','Toque em “Série feita ✓”. O descanso começa sozinho, com bipes e vibração no fim. Diga quantas repetições sobraram: isso ajusta a carga do próximo treino.'],
+ ['🔊','Voz e atalhos','A voz avisa o descanso e a próxima série (botão 🔊). Use Substituir, Técnica, Descanso e Nota quando precisar. Sem tempo? Na tela Hoje, escolha 30, 45 ou 60 min. O botão ? reabre este guia.']];
+function tourOpen(done){let k=0;const el=document.createElement('div');el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-label','Como usar o treino guiado');document.body.appendChild(el);
+ const r=()=>{const [ic,t,d]=TOUR[k];el.innerHTML=`<div class="tcard"><div class="tic">${ic}</div><h2>${t}</h2><p>${d}</p><div class="tdots">${TOUR.map((_,j)=>`<i class="${j===k?'on':''}"></i>`).join('')}</div><div class="row"><button class="sec" data-t="skip">${k<TOUR.length-1?'Pular':'Fechar'}</button><button class="pri" data-t="next">${k<TOUR.length-1?'Próximo':'Começar'}</button></div></div>`};
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;e.stopPropagation();if(b.dataset.t==='next'&&k<TOUR.length-1){k++;r();return}el.remove();if(!ST.prof.tourG){ST.prof.tourG=1;saveProf()}done&&done()});r()}
+/* ---------- sincronização entre aparelhos (Gist secreto) ---------- */
+const SYK='forja_sync',SYOK=/github\.io$|^localhost$|^127\./.test(location.hostname);
+const syGet=()=>{try{return JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){return null}},sySet=o=>{try{o?localStorage.setItem(SYK,JSON.stringify(o)):localStorage.removeItem(SYK)}catch(e){}};
+let syBusy=false,syT=0;
+async function gh(path,opt){opt=opt||{};const c=syGet()||{};const r=await fetch('https://api.github.com'+path,{method:opt.method||'GET',body:opt.body,headers:{Authorization:'Bearer '+(opt.tok||c.tok),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}});
+ if(!r.ok){const e=new Error('gh '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()}
+const syPayload=()=>({v:1,at:Date.now(),prof:ST.prof,ses:ST.ses,food:ST.food});
+function syMerge(R){if(!R||!R.prof)return false;const L0=JSON.stringify(syPayload().prof),n0=ST.ses.length,f0=JSON.stringify(ST.food);
+ const lp=ST.prof,rp=R.prof,newer=(rp._mt||0)>(lp._mt||0),base=newer?rp:lp,other=newer?lp:rp;const del=new Set([...(lp.delSes||[]),...(rp.delSes||[])]);
+ const byD=(a,b)=>{const m={};for(const x of [...(b||[]),...(a||[])])if(x&&x.d)m[x.d]=x;return Object.values(m)};
+ const prof=Object.assign({},base);prof.bw=byD(base.bw,other.bw);prof.delSes=[...del].slice(-500);prof.ach=[...new Set([...(base.ach||[]),...(other.ach||[])])];
+ prof.notes=Object.assign({},other.notes||{},base.notes||{});prof.restx=Object.assign({},other.restx||{},base.restx||{});prof.tourG=lp.tourG||rp.tourG;prof._mt=Math.max(lp._mt||0,rp._mt||0);
+ const sm={};for(const s of [...(R.ses||[]),...ST.ses])if(s&&s.id)sm[s.id]=s;const ses=Object.values(sm).filter(s=>!del.has(s.id)).sort((a,b)=>a.ts-b.ts);
+ const food=newer?Object.assign({},ST.food,R.food||{}):Object.assign({},R.food||{},ST.food);
+ ST.prof=prof;ST.ses=ses;ST.food=food;return JSON.stringify(prof)!==L0||ses.length!==n0||JSON.stringify(food)!==f0}
+const syTxt=()=>{const c=syGet();return c&&c.last?'Última sincronização: '+new Date(c.last).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizado.'};
+const syUI=t=>{const e=document.getElementById('syst');if(e)e.textContent=t||syTxt()};
+async function syncNow(manual){const c=syGet();if(!c||!SYOK||syBusy)return;if(!navigator.onLine){if(manual)toast('Sem internet: sincronizo quando voltar.');return}syBusy=true;syUI('Sincronizando…');
+ try{const g=await gh('/gists/'+c.gid);const f=g.files&&g.files['forja.json'];let R=null;if(f){let txt=f.content;if(f.truncated)txt=await (await fetch(f.raw_url)).text();try{R=JSON.parse(txt)}catch(e){}}
+  const ch=R?syMerge(R):false;if(ch){persist();try{loadCustom()}catch(e){}}
+  await gh('/gists/'+c.gid,{method:'PATCH',body:JSON.stringify({files:{'forja.json':{content:JSON.stringify(syPayload())}}})});
+  const c2=syGet();if(c2){c2.last=Date.now();sySet(c2)}syUI();if(ch){if(!GP&&!HG)route(true);toast('Dados de outro aparelho recebidos.')}else if(manual)toast('Tudo sincronizado.')}
+ catch(e){syUI();if(e.status===401)toast('Sincronização: token inválido ou vencido.');else if(e.status===403)toast('Sincronização: o token precisa da permissão Gists.');else if(e.status===404)toast('Sincronização: arquivo não encontrado. Desconecte e conecte de novo.');else if(manual)toast('Não foi possível sincronizar agora.')}
+ finally{syBusy=false}}
+const syLater=ms=>{if(!syGet()||!SYOK)return;clearTimeout(syT);syT=setTimeout(()=>syncNow(false),ms||4000)};
+async function syConnect(tok){tok=(tok||'').trim();if(!tok){toast('Cole o token do GitHub.');return}syUI('Conectando…');
+ try{const L=await gh('/gists?per_page=100',{tok});let g=L.find(x=>x.description==='FORJA · sincronização'&&x.files&&x.files['forja.json']);
+  if(!g)g=await gh('/gists',{tok,method:'POST',body:JSON.stringify({description:'FORJA · sincronização',public:false,files:{'forja.json':{content:JSON.stringify(syPayload())}}})});
+  sySet({tok,gid:g.id,last:0});route(true);await syncNow(true)}
+ catch(e){syUI('');toast(e.status===401?'Token inválido.':e.status===403||e.status===404?'O token precisa da permissão Gists (leitura e escrita).':'Não foi possível conectar. Confira a internet.')}}
+function syPanel(){if(!SYOK)return `<section class="panel"><h2>Sincronizar entre aparelhos</h2><p class="small">Disponível no app instalado pelo site forjatreino.github.io.</p></section>`;const c=syGet();
+ return `<section class="panel" id="sypanel"><h2>Sincronizar entre aparelhos</h2>${c?`<p style="margin:0 0 8px">✅ Conectado · <span id="syst" class="small">${syTxt()}</span></p><div class="row"><button class="pri" data-sy="now">Sincronizar agora</button><button class="sec" data-sy="off">Desconectar este aparelho</button></div><p class="small">Sincroniza sozinho ao abrir o app, ao salvar treinos e ao mudar o perfil. Vão treinos, perfil, plano, peso, medidas, notas e refeições, para um arquivo secreto na sua conta do GitHub. As fotos de medidas não sincronizam: ficam no aparelho e no backup com fotos.</p>`:
+ `<p class="small">Use o FORJA no celular e no computador com os mesmos dados. Tudo fica num arquivo <b>secreto</b> (Gist) na sua conta do GitHub: sem servidor e sem custo. Faça isto uma vez em cada aparelho, com o mesmo token.</p>
+ <ol class="small"><li>No GitHub: <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li><li>Nome “FORJA”, validade de 1 ano. Em <b>Permissions → Account → Gists</b>, escolha <b>Read and write</b>. Nada mais.</li><li>Clique em Generate, copie o token (começa com <code>github_pat_</code>) e cole aqui.</li></ol>
+ <label>Token do GitHub<input id="sytok" type="password" autocomplete="off" placeholder="github_pat_…"></label><div class="row" style="margin-top:8px"><button class="pri" data-sy="on">Conectar e sincronizar</button></div><p class="small" id="syst">O token fica guardado só neste aparelho. Não entra no backup nem na planilha.</p>`}</section>`}
+if(SYOK){setTimeout(()=>{if(syGet())syncNow(false)},1800);
+ document.addEventListener('visibilitychange',()=>{const c=syGet();if(!c)return;if(document.visibilityState==='hidden'){if(syT){clearTimeout(syT);syT=0;syncNow(false)}}else if(Date.now()-(c.last||0)>60000)syncNow(false)});
+ window.addEventListener('online',()=>syLater(1000))}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tl],[data-unskip],[data-sy]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.tl!==undefined){const m=+t.dataset.tl,P=applyTime(ST.prof.prog,selDay,m);route(true);toast(m?`Treino ajustado para caber em ~${m} min (estimativa ${P.est} min).`:'Treino completo de volta.');return}
+ if(t.dataset.unskip!==undefined){const dr=draft(ST.prof.prog,selDay);if(dr.skip)dr.skip[+t.dataset.unskip]=false;saveDrafts();route(true);return}
+ const a=t.dataset.sy;if(a==='on')syConnect((document.getElementById('sytok')||{}).value);else if(a==='now')syncNow(true);else if(a==='off'){sySet(null);route(true);toast('Este aparelho foi desconectado. Os dados continuam aqui e no GitHub.')}},true);
 /* ---------- modo treino guiado ---------- */
 let GP=null;
 function gpStep(eq){return eq==='bb'?2.5:eq==='db'?2:1}
 function gpOpen(o){if(HG)return;o=o||{pk:ST.prof.prog,di:selDay};GP={src:o};const {D,dr}=gpCtx();const A=D.ex.map(adapt);
- let i=dr.x.findIndex(s=>!s.every(q=>q.d));if(i<0)i=A.length;
+ let i=dr.x.findIndex((s,k)=>!gpSk(dr,k)&&!s.every(q=>q.d));if(i<0)i=A.length;
  Object.assign(GP,{i,ph:i<A.length?'prep':'end',end:0,tot:0,id:0,pause:0,left:0});
  let el=document.getElementById('gp');if(!el){el=document.createElement('div');el.id='gp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Treino guiado');document.body.appendChild(el);
   el.addEventListener('click',gpClick);el.addEventListener('change',gpChange)}
  el.hidden=false;document.body.classList.add('gpon');try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
  try{if(!WL)wlOn(true)}catch(e){}
- if(GP.ph==='prep')gpTimer(10);else gpRender()}
+ const go=()=>{if(!GP)return;if(GP.ph==='prep')gpTimer(10);else gpRender()};if(!ST.prof.tourG){gpRender();tourOpen(go)}else go()}
 function gpClose(){clearInterval(GP&&GP.id);GP=null;const el=document.getElementById('gp');if(el){el.hidden=true;el.innerHTML=''}document.body.classList.remove('gpon');route(true)}
 function gpCtx(){const o=GP.src;if(o.solo){const e=o.solo.e;if(!DR[o.solo.key])DR[o.solo.key]={start:0,x:[freshSets(e)]};const D={n:'Treino avulso · '+EX[e[0]].n,ex:[e],base:1};return {pk:'avulso',di:-1,D,dr:DR[o.solo.key],A:[adapt(e)]}}
  const pk=o.pk,di=o.di,D=getDay(pk,di),dr=draft(pk,di);return {pk,di,D,dr,A:D.ex.map(adapt)}}
@@ -705,13 +778,13 @@ function gpRender(){const el=document.getElementById('gp');if(!el||!GP)return;co
  else if(wuP)panel=`<div class="gpp"><b class="gpmid">Aquecimento ${wj+1} de ${wu.length}</b><span>${wu[wj].r} reps com ${fmt(gpWkg(wu[wj].p,W0,x.eq))} kg · leve, não conta no volume</span><button class="pri big" data-g="done">Aquecimento feito ✓</button><button class="mini" data-g="skipwu">Pular aquecimento</button></div>`;
  else panel=done?`<div class="gpp"><b class="gpmid">Exercício concluído ✓</b><span>${GP.i+1<N?'Próximo: '+esc(EX[A[GP.i+1].id].n):'Último exercício do treino'}</span></div>`
   :`<div class="gpp"><b class="gpmid">Série ${cur+1} de ${sets.length}</b><span>${rng} reps · descanso depois: ${a.rest<60?a.rest+' s':mmss(a.rest)}</span><button class="pri big" data-g="done">Série feita ✓</button></div>`;
- el.innerHTML=`<div class="gph"><button class="gpx" data-g="close" aria-label="Fechar treino guiado">✕</button><span>Exercício ${GP.i+1}/${N}</span>${vozBtn('g')}<div class="gpprog"><i style="width:${GP.i/N*100}%"></i></div></div>
+ el.innerHTML=`<div class="gph"><button class="gpx" data-g="close" aria-label="Fechar treino guiado">✕</button><span>Exercício ${GP.i+1}/${N}</span><button class="gpvoz" data-g="tour" aria-label="Como usar o treino guiado">?</button>${vozBtn('g')}<div class="gpprog"><i style="width:${GP.i/N*100}%"></i></div></div>
  <div class="gpbody"><div class="gpt1"><div><h2>${esc(x.n)}</h2><p class="small">${esc(x.m)}${x.m2?', '+esc(x.m2):''}</p></div><button class="gpi" data-show="${a.id}" aria-label="Como fazer">i</button></div>
  <div class="gpm">${media(a.id)}</div>
  <p class="gpmeta">${a.sets} × ${rng} reps · descanso ${a.rest<60?a.rest+' s':mmss(a.rest)} · Vel. C/E ${cadTxt(a.cad)}${a.tech&&pp===undefined?` · <span class="tag">${TECH[a.tech].n}</span>`:''}${pp!==undefined?` · <span class="tag bs">Bi-set ${pp>GP.i?'1/2':'2/2'} com ${esc(EX[A[pp].id].n)}</span>`:''}</p>
  <div class="gplist">${wuRows}${rows}<button class="mini" data-g="addset">+ Adicionar série</button>${plH}${x.eq==='bb'||x.eq==='db'?'<span class="gprq">Toque na carga para ver as anilhas.</span>':''}</div>
  ${a.tech?`<p class="how"><b>${TECH[a.tech].n}:</b> ${TECH[a.tech].d}</p>`:''}<p class="sug ${sg.cls||''}">${esc(sg.msg)}</p>${sg.stall&&!sets.some(q=>q.d)?`<button class="sec stallbtn" data-g="stall">Recuar para ${fmt(sg.stall.back)} kg hoje</button>`:''}
- <div class="gptools"><select data-gsw aria-label="Substituir exercício"><option value="">⇄ Substituir</option>${alts(a.id).map(k=>`<option value="${k}">${esc(EX[k].n)}</option>`).join('')}</select>
+ ${exHist(a.id,a.tech==='cl')}<div class="gptools"><select data-grst aria-label="Descanso deste exercício">${[0,30,45,60,75,90,120,150,180,240,300].map(v=>`<option value="${v}"${(+((ST.prof.restx||{})[a.id]||0))===v?' selected':''}>${v?'⏱ Descanso '+mmss(v):'⏱ Descanso: padrão'}</option>`).join('')}</select><select data-gsw aria-label="Substituir exercício"><option value="">⇄ Substituir</option>${alts(a.id).map(k=>`<option value="${k}">${esc(EX[k].n)}</option>`).join('')}</select>
  <select data-gtc aria-label="Técnica"><option value="">Técnica: ${a.tech?TECH[a.tech].n:'nenhuma'}</option><option value="none">Sem técnica</option>${Object.entries(TECH).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</select>
  <button class="sec" data-g="note">+ Nota</button></div>${note?`<p class="gpnote">📝 ${esc(note)}</p>`:''}</div>
  <div class="gpf2">${panel}<div class="gpf"><button class="sec" data-g="prev"${GP.i===0?' disabled':''}>Voltar</button><button class="pri" data-g="next">${GP.i+1<N?'Próximo':'Finalizar'}</button></div></div>`;
@@ -721,14 +794,15 @@ function gpGo(i){clearInterval(GP.id);GP.next=null;GP.i=i;const {dr,A}=gpCtx();i
 function gpClick(e){if(HG){hgClick(e);return}const t=e.target.closest('button');if(!t||!GP)return;if(t.dataset.show)return;const g=t.dataset.g;if(!g)return;e.stopPropagation();
  const {pk,D,dr,A}=gpCtx();const a=A[GP.i],x=a&&EX[a.id],sets=a&&dr.x[GP.i];
  if(g==='close'){gpClose();return}
+ if(g==='tour'){tourOpen();return}
  if(g==='stall'){const sg=suggest(a.id,a);if(sg.stall){sets.forEach(q=>{if(!q.d)q.kg=sg.stall.back});saveDrafts();toast('Carga recuada para '+fmt(sg.stall.back)+' kg.');gpRender()}return}
  if(g==='voz'){ST.prof.voz=ST.prof.voz===false;saveProf();if(ST.prof.voz)say('Voz ligada.');else try{speechSynthesis.cancel()}catch(e){}gpRender();return}
  if(g==='skipwu'){gpWU(GP.i).forEach(q=>q.d=1);saveDrafts();gpRender();say(gpCue());return}
  if(g.startsWith('rir:')){const [,ii,jj2,vv]=g.split(':');const q=dr.x[+ii]&&dr.x[+ii][+jj2];if(q){q.rir=+vv;saveDrafts()}gpRender();return}
  if(g==='save'){const c=gpCtx(),o=GP.src;const fo=o.solo?{pk:'avulso',di:-1,D:c.D,dr:c.dr,key:o.solo.key}:{pk:o.pk,di:o.di};gpClose();finish(fo);return}
  if(g==='back'){gpGo(A.length-1);return}
- if(g==='prev'){if(GP.i>0)gpGo(GP.i-1);return}
- if(g==='next'){gpGo(GP.i+1);return}
+ if(g==='prev'){const j=gpNx(dr,GP.i,-1);if(j>=0)gpGo(j);return}
+ if(g==='next'){gpGo(gpNx(dr,GP.i));return}
  if(g==='go'){clearInterval(GP.id);GP.ph='set';gpRender();return}
  if(g==='pause'){if(GP.pause){GP.end=Date.now()+GP.left*1000;GP.pause=0;GP.id=setInterval(gpTick,250)}else{GP.left=Math.max(0,(GP.end-Date.now())/1000);GP.pause=1;clearInterval(GP.id)}gpRender();return}
  if(g==='add15'){GP.end+=15000;GP.tot+=15;gpTick();return}
@@ -746,7 +820,8 @@ function gpClick(e){if(HG){hgClick(e);return}const t=e.target.closest('button');
   if(v.kg===''){toast('Ajuste a carga com + antes de marcar a série.');return}
   sets[j].kg=v.kg;sets[j].r=v.r;sets[j].d=1;if(!dr.start)dr.start=Date.now();for(let q=j+1;q<sets.length;q++)if(!sets[q].d&&(sets[q].kg===''||sets[q].kg==null))sets[q].kg=v.kg;saveDrafts();
   GP.rirFor={i:GP.i,j};gpAfter(a,sets,A,dr);return}}
-function gpChange(e){const t=e.target;if(!GP||!t.value)return;const {pk,di,D,dr:dr0}=gpCtx();const i=GP.i,k=pk+':'+di;
+function gpChange(e){const t=e.target;if(!GP||!t.value)return;
+ if(t.dataset.grst!==undefined){const {A}=gpCtx(),id=A[GP.i].id,v=+t.value;ST.prof.restx=Object.assign({},ST.prof.restx);if(v)ST.prof.restx[id]=v;else delete ST.prof.restx[id];saveProf();toast(v?`Descanso de ${EX[id].n}: ${mmss(v)}. Fica salvo para os próximos treinos.`:'Descanso voltou ao padrão do programa.');gpRender();return}const {pk,di,D,dr:dr0}=gpCtx();const i=GP.i,k=pk+':'+di;
  if(GP.src.solo){const so=GP.src.solo;if(t.dataset.gsw!==undefined){so.e=[t.value,...so.e.slice(1)];dr0.x[0]=freshSets(so.e);toast('Exercício substituído.')}else if(t.dataset.gtc!==undefined){so.e=[...so.e];so.e[5]=t.value==='none'?'':t.value;toast('Técnica alterada.')}saveDrafts();gpRender();return}
  if(t.dataset.gsw!==undefined){if(i<D.base){ST.prof.swaps=Object.assign({},ST.prof.swaps,{[k+':'+i]:t.value})}else{const xt=[...(ST.prof.extra||{})[k]];xt[i-D.base]=[t.value,...xt[i-D.base].slice(1)];ST.prof.extra=Object.assign({},ST.prof.extra,{[k]:xt})}
   const dr=draft(pk,di);dr.x[i]=freshSets(getDay(pk,di).ex[i]);saveDrafts();saveProf();toast('Exercício substituído.');gpRender();return}
@@ -754,20 +829,21 @@ function gpChange(e){const t=e.target;if(!GP||!t.value)return;const {pk,di,D,dr:
 function vHoje(){
  const pk=ST.prof.prog,P=PR[pk];if(selDay===null||selDay>=P.days.length)selDay=nextDay(pk);
  const D=getDay(pk,selDay),dr=draft(pk,selDay);
- const A=D.ex.map(adapt);const nsets=A.reduce((t,a)=>t+a.sets,0),mins=Math.round(A.reduce((t,a)=>t+a.sets*(45+a.rest),0)/60);
+ const A=D.ex.map(adapt);const nsets=A.reduce((t,a,i)=>t+(gpSk(dr,i)?0:dr.x[i].length),0),mins=Math.round(A.reduce((t,a,i)=>t+(gpSk(dr,i)?0:dr.x[i].length*(45+a.rest)),0)/60)+(dr.tl?5:0),nex=A.filter((a,i)=>!gpSk(dr,i)).length;
  const cur=A.findIndex((a,i)=>!dr.x[i].every(s=>s.d));const ci=cur<0?0:cur;const used=[...new Set(A.map(a=>a.tech).filter(Boolean))];
  const hello=ST.prof.name?`Bom treino, ${esc(ST.prof.name)} · `:'';
  let h=banner('ban_treino')+bkWarn()+whereStrip()+missionsCard()+weekStrip()+`<section class="hero"><div><p class="kick">${hello}${esc(P.n)} · ${esc(P.d)}</p><h1>${esc(D.n)}</h1>
- <p class="lead">${A.length} exercícios · ${nsets} séries · cerca de ${mins} min · ${rir()}</p>
+ <p class="lead">${nex} exercícios · ${nsets} séries · cerca de ${mins} min · ${rir()}</p>
  <div class="chips" role="group" aria-label="Escolher o treino do dia">${P.days.map((d,i)=>`<button class="chip" data-day="${i}" aria-pressed="${i===selDay}">${esc(d.n)}</button>`).join('')}</div>
+ <div class="tlrow" role="group" aria-label="Tempo disponível hoje"><span>⏱ Tempo hoje:</span>${[0,30,45,60,75].map(m=>`<button class="chip" data-tl="${m}" aria-pressed="${(dr.tl||0)===m}">${m?m+' min':'Completo'}</button>`).join('')}</div>
  <button class="pri" id="gpgo">▶ Começar treino guiado</button><div class="row"><button class="pri" id="finish">Concluir e salvar treino</button><button class="sec" id="reset">Recomeçar</button><button class="sec" id="wl" aria-pressed="${!!WL}">${WL?'Tela acesa ✓':'Manter tela acesa'}</button>${plOk()?`<a class="sec lnkb" href="${esc(ST.prof.pl)}" target="_blank" rel="noopener">♪ Minha playlist</a>`:`<a class="sec lnkb" href="#musica">♪ Música</a>`}</div>
  <p class="tiph"><b>Dica do dia:</b> ${tipToday()[1]}</p></div>
  <div class="hfig">${media(A[ci].id)}<p class="cap"><span>${cur<0?'Tudo feito!':'Agora: '+esc(EX[A[ci].id].n)}</span><small>${IMG[A[ci].id]?'Toque no exercício para ver dicas':'Silhueta clara = posição final'}</small></p></div></section>`;
  h+=todayList(A,dr)+prePanel(dr);if(used.length)h+=techBox(used,A);
  A.forEach((a,i)=>{const x=EX[a.id],sg=suggest(a.id,a),sets=dr.x[i],done=sets.every(s=>s.d);
   const warm=x.comp&&i<2&&sg.kg?`<p class="warm">Aquecimento: ${x.eq==='bb'?'barra vazia × 10, ':''}${fmt(Math.round(sg.kg*.5))} kg × 5, ${fmt(Math.round(sg.kg*.75))} kg × 3. Não conta como série.</p>`:'';
-  h+=`<article class="ex${done?' fin':''}" id="ex-${i}" data-i="${i}"><div class="exh"><button class="thumb" data-show="${a.id}" aria-label="Ver como fazer ${esc(x.n)}">${media(a.id)}</button><div>
-  <h3>${esc(x.n)}</h3><p class="meta">${a.sets} × ${a.min===a.max?a.min:a.min+'–'+a.max} · descanso ${a.rest<60?a.rest+' s':mmss(a.rest)} · Vel. C/E ${cadTxt(a.cad)}${a.tech?`<span class="tag">${TECH[a.tech].n}</span>`:''}</p>${a.tech?`<p class="how"><b>${TECH[a.tech].n}:</b> ${TECH[a.tech].d}</p>`:''}
+  h+=`<article class="ex${done?' fin':''}${gpSk(dr,i)?' skipd':''}" id="ex-${i}" data-i="${i}"><div class="exh"><button class="thumb" data-show="${a.id}" aria-label="Ver como fazer ${esc(x.n)}">${media(a.id)}</button><div>
+  <h3>${esc(x.n)}</h3>${gpSk(dr,i)?`<p class="small skipn">Fora de hoje pelo tempo escolhido. <button class="mini" data-unskip="${i}">Fazer mesmo assim</button></p>`:''}<p class="meta">${dr.x[i].length!==a.sets?`<b>hoje ${dr.x[i].length}</b> de `:''}${a.sets} × ${a.min===a.max?a.min:a.min+'–'+a.max} · descanso ${a.rest<60?a.rest+' s':mmss(a.rest)} · Vel. C/E ${cadTxt(a.cad)}${a.tech?`<span class="tag">${TECH[a.tech].n}</span>`:''}</p>${a.tech?`<p class="how"><b>${TECH[a.tech].n}:</b> ${TECH[a.tech].d}</p>`:''}
   <p class="sug ${sg.cls||''}">${esc(sg.msg)}${x.eq==='bb'&&sg.kg?esc(perSide(sg.kg)):''}</p>${sg.stall&&!dr.x[i].some(q=>q.d)?`<button class="sec stallbtn" data-stall="${i}">Recuar para ${fmt(sg.stall.back)} kg hoje</button>`:''}${warm}${coachBox(a,i,sg,dr)}<div class="swap"><select data-tech="${i}" aria-label="Técnica de ${esc(x.n)}"><option value="">Técnica: ${a.tech?TECH[a.tech].n:'nenhuma'}</option><option value="none">Sem técnica</option>${Object.entries(TECH).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</select><select data-swap="${i}" aria-label="Trocar ${esc(x.n)} por outro exercício"><option value="">Trocar exercício…</option>${alts(a.id).map(k=>`<option value="${k}">${esc(EX[k].n)}</option>`).join('')}</select>${i>=D.base?`<button class="mini" data-rmx="${i-D.base}">Remover do treino</button>`:''}</div></div></div>
   <table class="sets"><thead><tr><th>Série</th><th>Anterior</th><th>kg</th><th>Reps</th><th><span class="vh">Feita</span></th></tr></thead><tbody>
   ${sets.map((s,j)=>{const pv=sg.prev[j];return `<tr class="${s.d?'ok':''}"><td>${j+1}</td><td class="prev">${pv?`<button class="pvb" data-cpv="${i}:${j}" title="Copiar para esta série">${fmt(pv[0])} × ${pv[1]}</button>`:'—'}</td>
@@ -870,6 +946,7 @@ function vPerfil(){const p=ST.prof,rec=recommend(p);const sel=(k,o)=>`<select da
  <p class="small">${ST.prof.bk?'Último backup: '+new Date(ST.prof.bk).toLocaleDateString('pt-BR'):'Nenhum backup feito ainda.'}</p>
  <div class="row"><button class="pri" id="bexp">Exportar backup</button><button class="sec" data-csv>📊 Exportar planilha (CSV)</button>${navigator.canShare?'<button class="sec" id="bshare">Enviar backup (Drive, WhatsApp…)</button>':''}<label class="sec up">Importar backup<input type="file" id="bimp" accept="application/json,.json" hidden></label></div>
  <p class="small" style="margin-top:10px">Importar soma os treinos e as refeições do arquivo aos deste aparelho. Perfil, metas e plano passam a ser os do arquivo.</p></section>
+ ${syPanel()}
  <section class="panel"><h2>Uso offline</h2><p class="small">O app já abre sem internet. Para ver as imagens de todos os exercícios na academia sem sinal, baixe tudo uma vez no Wi-Fi.</p>
  <div class="row"><button class="sec" id="offall">Baixar imagens para usar offline</button></div><p class="small" id="offmsg"></p><p class="small">Versão ${VERSAO_APP}</p></section>`}
 
@@ -1289,7 +1366,7 @@ function nutTargets(){const w=lastBw(),ps=planState(),def=(ps&&!ps.future&&ps.ph
  const kcal=+ST.prof.kcal||(td?Math.max(td.bmr||Math.round(w*22),Math.round((td.v*(def?0.82:bulk?1.08:1))/10)*10+(+ST.prof.kadj||0)):null);const p=+ST.prof.ptn||(w?Math.round(w*pr):null);const g=w?Math.round(w*.8):null;
  const c=kcal&&p&&g?Math.max(0,Math.round((kcal-p*4-g*9)/4)):null;const ml=w?Math.round(w*35/50)*50:2000;return {kcal,p,c,g,w,def,bulk,td,fib:kcal?Math.round(kcal/1000*14):null,ml,mlT:ml+500,agua:Math.round(ml/250)}}
 const dayTot=d=>(ST.food[d]&&ST.food[d].items||[]).reduce((t,i)=>({kcal:t.kcal+i.kcal,p:t.p+i.p,c:t.c+i.c,g:t.g+i.g}),{kcal:0,p:0,c:0,g:0});
-function saveFood(d){persist();if(FCOL){const body=JSON.parse(JSON.stringify(ST.food[d]||{items:[]}));fq=fq.then(()=>FCOL.doc(d).set(body)).catch(dbErr)}}
+function saveFood(d){persist();syLater(8000);if(FCOL){const body=JSON.parse(JSON.stringify(ST.food[d]||{items:[]}));fq=fq.then(()=>FCOL.doc(d).set(body)).catch(dbErr)}}
 CHD.kcal=()=>{const out=[];const t=pdate(today());for(let i=13;i>=0;i--){const x=new Date(t);x.setDate(t.getDate()-i);const k=ymd(x);out.push({l:dl(k),v:Math.round(dayTot(k).kcal)})}return [out,{bars:1,c:'#f5a400',u:'',empty:'Registre refeições para ver as calorias dos últimos 14 dias'}]};
 CHD.ptn=()=>{const out=[];const t=pdate(today());for(let i=13;i>=0;i--){const x=new Date(t);x.setDate(t.getDate()-i);const k=ymd(x);out.push({l:dl(k),v:Math.round(dayTot(k).p)})}return [out,{bars:1,c:'var(--blue)',u:' g',empty:'Registre refeições para ver a proteína dos últimos 14 dias'}]};
 function nutCard(T){if(!T.w)return '';const crt=(ST.prof.supl||[]).some(s=>/creatina/i.test(s.n));
