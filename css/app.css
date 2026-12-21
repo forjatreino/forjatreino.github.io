@@ -504,3 +504,11 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px rgba(255,90,31,.35)
 
 .gpm{max-width:min(420px,32vh)!important}.gpbig{font-size:46px}
 #gpgo{width:100%;min-height:54px;font-size:18px;margin-bottom:10px}
+
+
+/* guiado: cardio/HIIT e entradas */
+.gpbody.hg{text-align:center}.gpbody.hg h2{font-size:30px;margin:4px 0}.hgph{margin:6px 0 0;font-weight:800;letter-spacing:.12em;font-size:13px;color:#9aa0a6}
+.gpbody.hg.hgw .hgph{color:#ff5a1f}.gpbody.hg.hgr .hgph{color:#4fc3f7}.gpbody.hg .gpm{margin:12px auto}.gpm.dim{opacity:.55}
+.gphow{max-width:46ch;margin:8px auto 0}.gpp.hgw{border-top:3px solid #ff5a1f}.gpp.hgr{border-top:3px solid #4fc3f7}
+.gpp.hgw .gpbar i{background:#ff5a1f}.gpp.hgr .gpbar i{background:#4fc3f7}
+.gpday{margin-left:8px;vertical-align:middle;font-size:13px}.gpsolo,.gphwb{width:100%;margin-top:12px}
