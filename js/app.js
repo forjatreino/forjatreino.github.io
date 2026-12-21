@@ -514,7 +514,7 @@ const upErr=e=>{const c=e&&e.code;toast(c==='too_large'?'Imagem grande demais (m
 function imcInfo(w,hcm){if(!w||!hcm)return null;const m=hcm/100,v=w/(m*m);
  const f=v<18.5?['Abaixo do peso','#5aa9ff']:v<25?['Peso normal','#3ecf8e']:v<30?['Sobrepeso','#f5a400']:v<35?['Obesidade grau I','#ff7a45']:v<40?['Obesidade grau II','#ff5a1f']:['Obesidade grau III','#e5484d'];
  return {v,f:f[0],c:f[1],lo:18.5*m*m,hi:24.9*m*m,pos:Math.max(0,Math.min(100,(v-15)/(40-15)*100))}}
-function exMins(a){return Math.max(1,Math.round(a.sets*(45+a.rest)/60))}
+function exMins(a){return Math.max(1,Math.round((a.sets*(tSet(a)+a.rest)+tExtra(a))/60))}
 function loadTxt(a,sg){if(!sg||sg.kg===''||sg.kg==null)return EX[a.id].eq==='bw'||EX[a.id].eq==='bar'?'peso do corpo':'—';return fmt(sg.kg)+' kg'+(EX[a.id].eq==='db'?' cada':'')}
 function fichaCard(){const p=ST.prof,w=lastBw(),im=imcInfo(w,+p.h),n=nutTargets(),td=n.td,ps=planState(),P=PR[p.prog];
  const gl=(p.goals&&p.goals.length?p.goals:[p.goal]).map(k=>(GOALS.find(g=>g[0]===k)||[,k==='res'?'Condicionamento e saúde':k])[1]);
@@ -615,7 +615,7 @@ function gpWU(i){const {dr,A}=gpCtx();dr.wu=dr.wu||{};if(dr.wu[i]!==undefined)re
 function plateTxt(kg,eq){kg=+kg||0;if(eq==='db')return `Cada halter: ${fmt(kg)} kg · total nas mãos: ${fmt(kg*2)} kg`;if(eq!=='bb')return '';
  if(kg<=20)return 'Só a barra (20 kg).';let per=(kg-20)/2,out=[];for(const p of [25,20,15,10,5,2.5,1.25]){while(per>=p-1e-9){out.push(p);per-=p}}
  const t=out.map(p=>fmt(p,2)).join(' + ');return `Barra 20 kg + de cada lado: <b>${t}</b> (${fmt((kg-20)/2,2)} kg por lado)${per>.01?` · faltam ${fmt(per*2)} kg para fechar`:''}`}
-function gpCue(){const {A,dr}=gpCtx();const a=A[GP.i];if(!a)return '';const sets=dr.x[GP.i],wu=gpWU(GP.i),wj=wu.findIndex(q=>!q.d);
+function gpCue(){const {A,dr}=gpCtx();const a=A[GP.i];if(!a)return '';if(GP.sub){const S=GP.sub;if(S.t==='rp')return 'Vai! Mesma carga, até a falha.';if(S.t==='drop')return `Vai! ${fmt(S.kg)} quilos até a falha.`;if(S.t==='cl')return `Bloco ${S.n+1}: ${S.size} repetições.`}const sets=dr.x[GP.i],wu=gpWU(GP.i),wj=wu.findIndex(q=>!q.d);
  if(wj>=0&&!sets.some(q=>q.d))return `Aquecimento ${wj+1}: ${wu[wj].r} repetições.`;const j=sets.findIndex(q=>!q.d);return j<0?'':`Vai! ${EX[a.id].n}, série ${j+1} de ${sets.length}.`}
 function gpAfter(a,sets,A,dr){const i=GP.i,pr=gpPairs(A),p=pr[i];
  if(p!==undefined){const pLeft=dr.x[p].some(q=>!q.d),meLeft=sets.some(q=>!q.d);
@@ -733,7 +733,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 
 /* ---------- tempo disponível ---------- */
 function timePlan(A,min){const sets=A.map(a=>a.sets),skip=A.map(()=>false);if(!min)return {sets,skip,est:0};
- const tot=()=>A.reduce((t,a,i)=>skip[i]?t:t+sets[i]*(45+a.rest),0)/60+5;
+ const tot=()=>A.reduce((t,a,i)=>skip[i]?t:t+sets[i]*(tSet(a)+a.rest)+tExtra(a),0)/60+5;
  const iso=A.map((a,i)=>i).filter(i=>!EX[A[i].id].comp).reverse(),cmp=A.map((a,i)=>i).filter(i=>EX[A[i].id].comp).reverse();
  for(const i of iso)while(tot()>min&&sets[i]>2)sets[i]--;
  for(const i of iso)if(tot()>min&&skip.filter(x=>!x).length>2)skip[i]=true;
@@ -827,7 +827,7 @@ function sgHTML(){const r=sgCompute(),b=r.res[SG.alt%r.res.length],en={c:'😴 C
   if(r.res.length>1&&r.res.some(x=>x.tired.length)&&!b.tired.length)why.push(`Poupa ${[...new Set(r.res.flatMap(x=>x.tired))].slice(0,3).join(', ')}, treinado${'s'} nas últimas 48 h.`);
   if(b.tired.length)why.push(`Atenção: ${b.tired.join(', ')} já ${b.tired.length>1?'foram treinados':'foi treinado'} nas últimas 48 h. Vá com calma nesses exercícios.`);
   if(b.di===nextDay(ST.prof.prog))why.push('É também o próximo dia na ordem do seu plano.');
-  const P=timePlan(getDay(ST.prof.prog,b.di).ex.map(adapt),SG.min),est=SG.min?P.est:Math.round(getDay(ST.prof.prog,b.di).ex.map(adapt).reduce((t,a)=>t+a.sets*(45+a.rest),0)/60);
+  const P=timePlan(getDay(ST.prof.prog,b.di).ex.map(adapt),SG.min),est=SG.min?P.est:Math.round(getDay(ST.prof.prog,b.di).ex.map(adapt).reduce((t,a)=>t+a.sets*(tSet(a)+a.rest)+tExtra(a),0)/60);
   why.push(SG.en==='c'?'Dia leve: uma série a menos por exercício e pare com 2–3 repetições sobrando.':SG.en==='f'?'Energia boa: dia de tentar bater recordes nos primeiros exercícios.':'Siga as cargas sugeridas pelo app.');
   out+=`<div class="sgcard"><span class="small">Sugestão${SG.alt?' alternativa':''}</span><b class="sgn">${esc(b.n)}</b><span class="small">cerca de ${est} min${SG.en==='c'?' (menos, no modo leve)':''}</span><ul>${why.map(w=>`<li>${w}</li>`).join('')}</ul>
   <div class="row"><button class="pri" data-sguse="${b.di}" data-sggo="1">▶ Começar guiado</button><button class="sec" data-sguse="${b.di}">Usar este treino</button>${r.res.length>1?'<button class="sec" data-sgalt>Outra opção</button>':''}</div></div>`}
@@ -897,6 +897,30 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.dataset.ltl!==undefined){FLH.tl=!FLH.tl;const r=document.getElementById('ltl');if(r)r.hidden=!FLH.tl;t.setAttribute('aria-expanded',FLH.tl);return}
  if(t.dataset.lclassic!==undefined){ST.prof.lean=false;saveProf();route(true);return}
  if(t.dataset.llean!==undefined){ST.prof.lean=true;saveProf();route(true);scrollTo(0,0)}},true);
+
+/* ---------- técnicas no guiado: fluxo e tempo ---------- */
+const rpP=()=>+(ST.prof.rpP||5);
+function rpTxt(){TECH.rp.d=`Na última série, vá à falha, pause ${rpP()} s e faça mais repetições com a mesma carga. Repita mais uma vez.`}
+try{rpTxt()}catch(e){}
+const cadOf=a=>{let [c,e]=(a.cad||'1/2').split('/').map(Number);c=c||1;e=e||2;if(a.tech==='exc'&&e<3)e=4;return {c,e}};
+function clPlan(a){const size=a.min<=6?2:3;return {size,N:Math.max(2,Math.ceil(a.min/size))}}
+function tSet(a){const {c,e}=cadOf(a),r=a.max||10;if(a.tech==='tempo')return Math.max(45,r*5+10);if(a.tech==='pico')return Math.max(45,r*(c+e+2)+10);if(a.tech==='exc')return Math.max(45,r*(c+e)+10);return 45}
+function tExtra(a){if(a.tech==='rp')return 2*(rpP()+20);if(a.tech==='drop')return 2*(10+25);if(a.tech==='cl'){const p=clPlan(a);return a.sets*(p.N-1)*15}if(a.tech==='ft')return 30;return 0}
+const dropKg=(kg,eq)=>{const ic=isLoad(eq)?incOf(eq):1;return Math.max(ic,Math.round(kg*.75/ic)*ic)};
+/* ritmo (metrônomo) da cadência */
+let RIT=null;
+function metSeq(a){const {c,e}=cadOf(a);if(a.tech==='tempo')return [['Desce',3,330],['Pausa',1,440],['Sobe',1,880]];if(a.tech==='pico')return [['Sobe',c,880],['Segura',2,660],['Desce',e,330]];return [['Sobe',c,880],['Desce',e,330]]}
+function metStop(){if(RIT){clearTimeout(RIT.t);RIT=null}const m=document.getElementById('gpmet');if(m)m.textContent='';const b=document.querySelector('[data-g=met]');if(b)b.textContent='🎼 Ritmo da cadência'}
+function metStart(a){metStop();const seq=metSeq(a),max=a.max||12;RIT={rep:1,k:0,seq,max};const b=document.querySelector('[data-g=met]');if(b)b.textContent='■ Parar ritmo';
+ const step=()=>{if(!RIT)return;const [n,s,f]=RIT.seq[RIT.k];beep1(f);const m=document.getElementById('gpmet');if(m)m.textContent=`Rep ${RIT.rep} · ${n} (${s} s)`;
+  RIT.t=setTimeout(()=>{if(!RIT)return;RIT.k++;if(RIT.k>=RIT.seq.length){RIT.k=0;RIT.rep++;if(RIT.rep>RIT.max){metStop();return}}step()},s*1000)};
+ say('Ritmo ligado. Siga os bipes: agudo sobe, grave desce.');setTimeout(step,2600)}
+function subPanel(a,x,sets){const S=GP.sub;if(!S)return '';
+ if(GP.ph==='mini'){const lab=S.t==='rp'?'Pausa do rest-pause · respire fundo':S.t==='drop'?`Tire cerca de 25% · próxima carga: ${fmt(S.kg)} kg`:`Pausa entre blocos · depois: bloco ${S.n+1} de ${S.N}`;
+  return `<div class="gpp mini"><div class="gpbar"><i id="gpbar"></i></div><b id="gpt" class="gpbig">${GP.tot}</b><span>${lab}</span>${S.t==='rp'?`<div class="gprow">${[5,10,15,20].map(v=>`<button class="chip" data-g="rpp:${v}" aria-pressed="${rpP()===v}">${v} s</button>`).join('')}</div>`:''}<div class="row"><button class="sec" data-g="skip">Já estou pronto</button></div></div>`}
+ if(S.t==='rp')return `<div class="gpp"><b class="gpmid">Rest-pause · mini-série ${S.n+1} de ${S.N}</b><span>Mesma carga (${fmt(+sets[S.k].kg||0)} kg), o máximo de repetições</span><div class="gpsub"><label>Reps<input class="gpin" inputmode="numeric" data-gsub="r" value="${S.r||''}" placeholder="0" onfocus="this.select()"></label></div><button class="pri big" data-g="subdone">Mini-série feita ✓</button></div>`;
+ if(S.t==='drop')return `<div class="gpp"><b class="gpmid">Drop set · queda ${S.n+1} de ${S.N}</b><span>Até a falha, sem descanso</span><div class="gpsub"><label>kg<input class="gpin" inputmode="decimal" data-gsub="kg" value="${fmt(S.kg)}" onfocus="this.select()"></label><label>Reps<input class="gpin" inputmode="numeric" data-gsub="r" value="${S.r||''}" placeholder="0" onfocus="this.select()"></label></div><button class="pri big" data-g="subdone">Queda feita ✓</button></div>`;
+ return ''}
 /* ---------- modo treino guiado ---------- */
 let GP=null;
 function gpStep(eq){return isLoad(eq)?incOf(eq):1}
@@ -908,7 +932,7 @@ function gpOpen(o){if(HG)return;try{if(MU.auto&&MU.list.length&&!muOn())muPlay()
  el.hidden=false;document.body.classList.add('gpon');try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
  try{if(!WL)wlOn(true)}catch(e){}
  const go=()=>{if(!GP)return;if(GP.ph==='prep')gpTimer(10);else gpRender()};if(!ST.prof.tourG){gpRender();tourOpen(go)}else go()}
-function gpClose(){clearInterval(GP&&GP.id);GP=null;const el=document.getElementById('gp');if(el){el.hidden=true;el.innerHTML=''}document.body.classList.remove('gpon');route(true)}
+function gpClose(){metStop();if(GP)GP.sub=null;clearInterval(GP&&GP.id);GP=null;const el=document.getElementById('gp');if(el){el.hidden=true;el.innerHTML=''}document.body.classList.remove('gpon');route(true)}
 function gpCtx(){const o=GP.src;if(o.solo){const e=o.solo.e;if(!DR[o.solo.key])DR[o.solo.key]={start:0,x:[freshSets(e)]};const D={n:'Treino avulso · '+EX[e[0]].n,ex:[e],base:1};return {pk:'avulso',di:-1,D,dr:DR[o.solo.key],A:[adapt(e)]}}
  const pk=o.pk,di=o.di,D=getDay(pk,di),dr=draft(pk,di);return {pk,di,D,dr,A:D.ex.map(adapt)}}
 function gpTimer(sec,ph){clearInterval(GP.id);if(ph)GP.ph=ph;GP.tot=sec;GP.end=Date.now()+sec*1000;GP.pause=0;gpRender();GP.said10=0;
@@ -921,7 +945,7 @@ function gpTick(){if(!GP||GP.pause)return;const left=Math.max(0,Math.ceil((GP.en
  if(left===0){clearInterval(GP.id);beep1(880);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}GP.lastB=0;
   if(GP.ph==='rest'&&GP.next){GP.i=GP.next.i;GP.next=null}GP.ph='set';gpRender();say(gpCue())}}
 function gpSetVal(s,a,x,sg,j){const pv=sg.prev[j];return {kg:s.kg!==''&&s.kg!=null?s.kg:(pv?pv[0]:(sg.kg!==''?sg.kg:(x.eq==='bw'||x.eq==='bar'?0:''))),r:s.r!==''&&s.r!=null?s.r:(pv?pv[1]:a.min)}}
-function gpRender(){const el=document.getElementById('gp');if(!el||!GP)return;const {D,dr,A}=gpCtx();const N=A.length;
+function gpRender(){const el=document.getElementById('gp');if(!el||!GP)return;const {D,dr,A}=gpCtx();const N=A.length;const ob=el.querySelector('.gpbody'),osc=ob&&GP.lastI===GP.i?ob.scrollTop:0;
  if(GP.i>=N||GP.ph==='end'){clearInterval(GP.id);let ns=0,vol=0;dr.x.forEach(sx=>sx.forEach(q=>{if(q.d){ns++;vol+=(+q.kg||0)*(+q.r||0)}}));const mins=dr.start?Math.max(1,Math.round((Date.now()-dr.start)/60000)):0;
   el.innerHTML=`<div class="gph"><button class="gpx" data-g="close" aria-label="Fechar">✕</button><span>Fim do treino</span></div><div class="gpbody gpend"><p class="kick">${esc(D.n)}</p><h2>Treino concluído!</h2>
   <div class="fgrid">${[['Tempo',mins+' min'],['Séries feitas',ns],['Volume',Math.round(vol).toLocaleString('pt-BR')+' kg']].map(([l,v])=>`<div class="fc"><span>${l}</span><b>${v}</b></div>`).join('')}</div>
@@ -932,29 +956,34 @@ function gpRender(){const el=document.getElementById('gp');if(!el||!GP)return;co
  const wuRows=wu.length&&!sets.some(q=>q.d)?wu.map((q,k)=>{const kg=gpWkg(q.p,W0,x.eq);return `<div class="gps wu${q.d?' ok':''}${wuP&&k===wj?' cur':''}"><span class="gpn">${q.d?'✓':'Aq'}</span><div class="gpv"><b>${q.r}</b><small>reps</small></div><div class="gpv"><button class="gpkg" data-g="plate:w${k}">${fmt(kg)}</button><small>kg${x.eq==='db'?' cada':''} · aquecimento</small></div></div>`}).join(''):'';
  let plH='';if(GP.plate){const w=GP.plate[0]==='w',n=+GP.plate.slice(1);const kg=w?gpWkg((wu[n]||{}).p,W0,x.eq):gpSetVal(sets[n]||{},a,x,sg,n).kg;const t=plateTxt(kg,x.eq);if(t)plH=`<p class="gpplate">🏋️ ${t}</p>`}
  const rows=sets.map((q,k)=>{const v=gpSetVal(q,a,x,sg,k);return `<div class="gps${q.d?' ok':''}${k===cur&&!done&&!wuP?' cur':''}"><span class="gpn">${q.d?'✓':k+1}</span>
-  <div class="gpv"><button class="sb" data-g="r:${k}:-1" aria-label="Menos repetições">−</button><b>${v.r}</b><small>reps</small><button class="sb" data-g="r:${k}:1" aria-label="Mais repetições">+</button></div>
-  <div class="gpv"><button class="sb" data-g="kg:${k}:-1" aria-label="Menos carga">−</button><button class="gpkg" data-g="plate:s${k}" aria-label="Ver anilhas">${fmt(+v.kg||0)}</button><small>kg${x.eq==='db'?' cada':''}</small><button class="sb" data-g="kg:${k}:1" aria-label="Mais carga">+</button></div>
+  <div class="gpv"><button class="sb" data-g="r:${k}:-1" aria-label="Menos repetições">−</button><input class="gpin" type="text" inputmode="numeric" data-gin="r:${k}" value="${v.r}" aria-label="Repetições da série ${k+1}" onfocus="this.select()"><small>reps</small><button class="sb" data-g="r:${k}:1" aria-label="Mais repetições">+</button></div>
+  <div class="gpv"><button class="sb" data-g="kg:${k}:-1" aria-label="Menos carga">−</button><input class="gpin" type="text" inputmode="decimal" data-gin="kg:${k}" value="${fmt(+v.kg||0)}" aria-label="Carga da série ${k+1}" onfocus="this.select()"><small>kg${x.eq==='db'?' cada':''}${x.eq==='bb'||x.eq==='db'?`<button class="gpplb" data-g="plate:s${k}" aria-label="Ver anilhas">🏋️</button>`:''}</small><button class="sb" data-g="kg:${k}:1" aria-label="Mais carga">+</button></div>
   ${q.d?`<button class="mini gprir" data-g="rirc:${k}">${q.rir==null?'Sobrou?':'Sobrou '+(q.rir>=3?'3+':q.rir)}</button><button class="mini" data-g="undo:${k}">Desfazer</button>`:''}</div>`}).join('');
  let panel='';
- if(GP.ph==='prep')panel=`<div class="gpp"><div class="gpbar"><i id="gpbar"></i></div><b id="gpt" class="gpbig">10</b><span>Prepare-se!</span><div class="row"><button class="sec" data-g="go">Começar já</button></div></div>`;
+ if(GP.sub&&(GP.ph==='mini'||(GP.ph==='set'&&GP.sub.t!=='cl')))panel=subPanel(a,x,sets);
+ else if(GP.ph==='prep')panel=`<div class="gpp"><div class="gpbar"><i id="gpbar"></i></div><b id="gpt" class="gpbig">10</b><span>Prepare-se!</span><div class="row"><button class="sec" data-g="go">Começar já</button></div></div>`;
  else if(GP.ph==='rest'){const nx=GP.next?`Próximo: ${esc(EX[A[GP.next.i].id].n)}`:wuP?'Próximo: aquecimento':(sets.some(q=>q.d)||!wu.length?`Próxima: série ${cur+1} de ${sets.length}`:'Agora: série 1 (carga de trabalho)');
   const rr=GP.rirFor&&dr.x[GP.rirFor.i]&&dr.x[GP.rirFor.i][GP.rirFor.j];const rirH=rr?`<span class="gprq">Quantas repetições sobraram na série que você fez?</span><div class="gprow">${[0,1,2,3].map(v=>`<button class="chip" data-g="rir:${GP.rirFor.i}:${GP.rirFor.j}:${v}" aria-pressed="${rr.rir===v}">${v===3?'3+':v}</button>`).join('')}</div>`:'';
   panel=`<div class="gpp"><div class="gpbar"><i id="gpbar"></i></div><b id="gpt" class="gpbig">${mmss(GP.tot)}</b><span>Descanso · ${nx}</span>${rirH}<div class="row"><button class="sec" data-g="pause">${GP.pause?'▶ Continuar':'❚❚ Pausar'}</button><button class="sec" data-g="add15">+15 s</button><button class="sec" data-g="skip">Pular</button></div></div>`}
  else if(wuP)panel=`<div class="gpp"><b class="gpmid">Aquecimento ${wj+1} de ${wu.length}</b><span>${wu[wj].r} reps com ${fmt(gpWkg(wu[wj].p,W0,x.eq))} kg · leve, não conta no volume</span><button class="pri big" data-g="done">Aquecimento feito ✓</button><button class="mini" data-g="skipwu">Pular aquecimento</button></div>`;
  else panel=done?`<div class="gpp"><b class="gpmid">Exercício concluído ✓</b><span>${GP.i+1<N?'Próximo: '+esc(EX[A[GP.i+1].id].n):'Último exercício do treino'}</span></div>`
-  :`<div class="gpp"><b class="gpmid">Série ${cur+1} de ${sets.length}</b><span>${rng} reps · descanso depois: ${a.rest<60?a.rest+' s':mmss(a.rest)}</span><button class="pri big" data-g="done">Série feita ✓</button></div>`;
+  :(()=>{const cp=a.tech==='cl'&&pp===undefined?(GP.sub&&GP.sub.t==='cl'&&GP.sub.k===cur?GP.sub:Object.assign({n:0},clPlan(a))):null,last=cur===sets.length-1;
+   const tl=cp?`Bloco ${cp.n+1} de ${cp.N}: ${cp.size} reps · pausa de 15 s entre blocos`:a.tech==='rp'&&last?`Até a falha · depois: 2 mini-séries com ${rpP()} s de pausa`:a.tech==='drop'&&last?'Até a falha · depois: 2 quedas de carga sem descanso':(a.tech==='amrap'||a.tech==='f')&&last?'Máximo de repetições com técnica limpa':a.tech==='ft'&&last?'Falha, segure parado e termine com descidas lentas':`${rng} reps · descanso depois: ${a.rest<60?a.rest+' s':mmss(a.rest)}`;
+   const rit=['exc','tempo','pico'].includes(a.tech)||(a.cad&&a.cad!=='1/2');
+   return `<div class="gpp"><b class="gpmid">Série ${cur+1} de ${sets.length}</b><span>${tl}</span>${rit?`<button class="mini" data-g="met">${RIT?'■ Parar ritmo':'🎼 Ritmo da cadência'}</button><span id="gpmet" class="gpmet"></span>`:''}<button class="pri big" data-g="done">${cp?'Bloco feito ✓':'Série feita ✓'}</button></div>`})();
  el.innerHTML=`<div class="gph"><button class="gpx" data-g="close" aria-label="Fechar treino guiado">✕</button><span>Exercício ${GP.i+1}/${N}</span><button class="gpvoz" data-g="tour" aria-label="Como usar o treino guiado">?</button><button class="gpvoz${muOn()?' muon':''}" data-mus aria-label="Música">🎵</button>${vozBtn('g')}<div class="gpprog"><i style="width:${GP.i/N*100}%"></i></div></div>
  <div class="gpbody"><div class="gpt1"><div><h2>${esc(x.n)}</h2><p class="small">${esc(x.m)}${x.m2?', '+esc(x.m2):''}</p></div><button class="gpi" data-show="${a.id}" aria-label="Como fazer">i</button></div>
  <div class="gpm">${media(a.id)}</div>
  <p class="gpmeta">${a.sets} × ${rng} reps · descanso ${a.rest<60?a.rest+' s':mmss(a.rest)} · Vel. C/E ${cadTxt(a.cad)}${a.tech&&pp===undefined?` · <span class="tag">${TECH[a.tech].n}</span>`:''}${pp!==undefined?` · <span class="tag bs">Bi-set ${pp>GP.i?'1/2':'2/2'} com ${esc(EX[A[pp].id].n)}</span>`:''}</p>
- <div class="gplist">${wuRows}${rows}<button class="mini" data-g="addset">+ Adicionar série</button>${plH}${x.eq==='bb'||x.eq==='db'?'<span class="gprq">Toque na carga para ver as anilhas.</span>':''}</div>
+ <div class="gplist">${wuRows}${rows}<button class="mini" data-g="addset">+ Adicionar série</button>${plH}<span class="gprq">Toque no número para digitar${x.eq==='bb'||x.eq==='db'?' · 🏋️ mostra as anilhas':''}.</span></div>
  ${a.tech?`<p class="how"><b>${TECH[a.tech].n}:</b> ${TECH[a.tech].d}</p>`:''}<p class="sug ${sg.cls||''}">${esc(sg.msg)}</p>${sg.stall&&!sets.some(q=>q.d)?`<button class="sec stallbtn" data-g="stall">Recuar para ${fmt(sg.stall.back)} kg hoje</button>`:''}
  ${exHist(a.id,a.tech==='cl')}<div class="gptools"><select data-grst aria-label="Descanso deste exercício">${[0,30,45,60,75,90,120,150,180,240,300].map(v=>`<option value="${v}"${(+((ST.prof.restx||{})[a.id]||0))===v?' selected':''}>${v?'⏱ Descanso '+mmss(v):'⏱ Descanso: padrão'}</option>`).join('')}</select><select data-gsw aria-label="Substituir exercício"><option value="">⇄ Substituir</option>${alts(a.id).map(k=>`<option value="${k}">${esc(EX[k].n)}</option>`).join('')}</select>
  <select data-gtc aria-label="Técnica"><option value="">Técnica: ${a.tech?TECH[a.tech].n:'nenhuma'}</option><option value="none">Sem técnica</option>${Object.entries(TECH).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</select>
  <button class="sec" data-g="note">+ Nota</button></div>${note?`<p class="gpnote">📝 ${esc(note)}</p>`:''}</div>
  <div class="gpf2">${panel}<div class="gpf"><button class="sec" data-g="prev"${GP.i===0?' disabled':''}>Voltar</button><button class="pri" data-g="next">${GP.i+1<N?'Próximo':'Finalizar'}</button></div></div>`;
+ {const nb=el.querySelector('.gpbody');if(nb&&osc)nb.scrollTop=osc;GP.lastI=GP.i}
  if(GP.ph!=='set')gpTick()}
-function gpGo(i){clearInterval(GP.id);GP.next=null;GP.i=i;const {dr,A}=gpCtx();if(i>=A.length){GP.ph='end';gpRender();return}
+function gpGo(i){clearInterval(GP.id);GP.next=null;GP.sub=null;metStop();GP.i=i;const {dr,A}=gpCtx();if(i>=A.length){GP.ph='end';gpRender();return}
  const fresh=!dr.x[i].some(q=>q.d);if(fresh)gpTimer(10,'prep');else{GP.ph='set';gpRender()}}
 function gpClick(e){if(HG){hgClick(e);return}const t=e.target.closest('button');if(!t||!GP)return;if(t.dataset.show)return;const g=t.dataset.g;if(!g)return;e.stopPropagation();
  const {pk,D,dr,A}=gpCtx();const a=A[GP.i],x=a&&EX[a.id],sets=a&&dr.x[GP.i];
@@ -982,10 +1011,24 @@ function gpClick(e){if(HG){hgClick(e);return}const t=e.target.closest('button');
   if(k==='kg')for(let q=jj+1;q<sets.length;q++)if(!sets[q].d)sets[q].kg=sets[jj].kg;saveDrafts();gpRender();return}
  if(g==='done'){const wu=gpWU(GP.i),wj=wu.findIndex(q=>!q.d);if(wj>=0&&!sets.some(q=>q.d)){wu[wj].d=1;if(!dr.start)dr.start=Date.now();saveDrafts();GP.rirFor=null;if(wu.some(q=>!q.d))gpTimer(45,'rest');else gpTimer(60,'rest');return}
   const j=sets.findIndex(q=>!q.d);if(j<0)return;const sg=suggest(a.id,a),v=gpSetVal(sets[j],a,x,sg,j);
-  if(v.kg===''){toast('Ajuste a carga com + antes de marcar a série.');return}
+  if(v.kg===''){toast('Digite a carga antes de marcar a série.');return}
+  if(a.tech==='cl'&&gpPairs(A)[GP.i]===undefined){const S=GP.sub&&GP.sub.t==='cl'&&GP.sub.k===j?GP.sub:(GP.sub=Object.assign({t:'cl',k:j,n:0},clPlan(a)));S.n++;metStop();if(S.n<S.N){gpTimer(15,'mini');say(`Pausa de 15 segundos. Depois, bloco ${S.n+1} de ${S.N}.`);return}GP.sub=null;v.r=Math.max(+v.r||0,S.N*S.size)}
   sets[j].kg=v.kg;sets[j].r=v.r;sets[j].d=1;if(!dr.start)dr.start=Date.now();for(let q=j+1;q<sets.length;q++)if(!sets[q].d&&(sets[q].kg===''||sets[q].kg==null))sets[q].kg=v.kg;saveDrafts();
-  GP.rirFor={i:GP.i,j};gpAfter(a,sets,A,dr);return}}
-function gpChange(e){const t=e.target;if(!GP||!t.value)return;
+  metStop();GP.rirFor={i:GP.i,j};
+  if((a.tech==='rp'||a.tech==='drop')&&j===sets.length-1&&gpPairs(A)[GP.i]===undefined){if(a.tech==='rp'){GP.sub={t:'rp',k:j,n:0,N:2,r:'',reps:[]};gpTimer(rpP(),'mini');say(`Rest-pause: pausa de ${rpP()} segundos e continue com a mesma carga.`)}else{GP.sub={t:'drop',k:j,n:0,N:2,kg:dropKg(+v.kg,x.eq),r:'',list:[]};gpTimer(10,'mini');say(`Drop set: tire cerca de 25 por cento. Próxima carga: ${fmt(GP.sub.kg)} quilos.`)}return}
+  gpAfter(a,sets,A,dr);return}
+ if(g==='subdone'){const S=GP.sub;if(!S)return;
+  if(S.t==='rp'){S.reps.push(parseInt(S.r,10)||0);sets[S.k].rp=S.reps.slice();saveDrafts();S.n++;S.r='';if(S.n<S.N){gpTimer(rpP(),'mini');say(`Pausa de ${rpP()} segundos. Última mini-série.`)}else{GP.sub=null;gpAfter(a,sets,A,dr)}return}
+  if(S.t==='drop'){S.list.push([+S.kg||0,parseInt(S.r,10)||0]);sets[S.k].drops=S.list.slice();saveDrafts();S.n++;S.r='';if(S.n<S.N){S.kg=dropKg(+S.kg||0,x.eq);gpTimer(10,'mini');say(`Tire mais 25 por cento: ${fmt(S.kg)} quilos.`)}else{GP.sub=null;gpAfter(a,sets,A,dr)}return}
+  return}
+ if(g.startsWith('rpp:')){ST.prof.rpP=+g.slice(4);saveProf();rpTxt();const add=rpP()-GP.tot;GP.tot=rpP();GP.end+=add*1000;gpRender();return}
+ if(g==='met'){if(RIT)metStop();else metStart(a);return}}
+function gpChange(e){const t=e.target;if(!GP)return;
+ if(t.dataset.gsub){if(GP.sub)GP.sub[t.dataset.gsub]=t.value.replace(',','.').trim();return}
+ if(t.dataset.gin){const [f,k]=t.dataset.gin.split(':'),{dr}=gpCtx(),sets=dr.x[GP.i],q=sets[+k];if(!q)return;let v=t.value.replace(',','.').trim();
+  if(f==='r'){v=parseInt(v,10);if(!(v>=0)){gpRender();return}q.r=v}else{v=parseFloat(v);if(!(v>=0)){gpRender();return}const old=q.kg;q.kg=v;for(let z=+k+1;z<sets.length;z++)if(!sets[z].d&&(sets[z].kg===''||sets[z].kg==null||+sets[z].kg===+old))sets[z].kg=v}
+  saveDrafts();gpRender();return}
+ if(!t.value)return;
  if(t.dataset.grst!==undefined){const {A}=gpCtx(),id=A[GP.i].id,v=+t.value;ST.prof.restx=Object.assign({},ST.prof.restx);if(v)ST.prof.restx[id]=v;else delete ST.prof.restx[id];saveProf();toast(v?`Descanso de ${EX[id].n}: ${mmss(v)}. Fica salvo para os próximos treinos.`:'Descanso voltou ao padrão do programa.');gpRender();return}const {pk,di,D,dr:dr0}=gpCtx();const i=GP.i,k=pk+':'+di;
  if(GP.src.solo){const so=GP.src.solo;if(t.dataset.gsw!==undefined){so.e=[t.value,...so.e.slice(1)];dr0.x[0]=freshSets(so.e);toast('Exercício substituído.')}else if(t.dataset.gtc!==undefined){so.e=[...so.e];so.e[5]=t.value==='none'?'':t.value;toast('Técnica alterada.')}saveDrafts();gpRender();return}
  if(t.dataset.gsw!==undefined){if(i<D.base){ST.prof.swaps=Object.assign({},ST.prof.swaps,{[k+':'+i]:t.value})}else{const xt=[...(ST.prof.extra||{})[k]];xt[i-D.base]=[t.value,...xt[i-D.base].slice(1)];ST.prof.extra=Object.assign({},ST.prof.extra,{[k]:xt})}
@@ -994,7 +1037,7 @@ function gpChange(e){const t=e.target;if(!GP||!t.value)return;
 function vHoje(){
  const pk=ST.prof.prog,P=PR[pk];if(selDay===null||selDay>=P.days.length)selDay=nextDay(pk);
  const D=getDay(pk,selDay),dr=draft(pk,selDay);
- const A=D.ex.map(adapt);const nsets=A.reduce((t,a,i)=>t+(gpSk(dr,i)?0:dr.x[i].length),0),mins=Math.round(A.reduce((t,a,i)=>t+(gpSk(dr,i)?0:dr.x[i].length*(45+a.rest)),0)/60)+(dr.tl?5:0),nex=A.filter((a,i)=>!gpSk(dr,i)).length;
+ const A=D.ex.map(adapt);const nsets=A.reduce((t,a,i)=>t+(gpSk(dr,i)?0:dr.x[i].length),0),mins=Math.round(A.reduce((t,a,i)=>t+(gpSk(dr,i)?0:dr.x[i].length*(tSet(a)+a.rest)+tExtra(a)),0)/60)+(dr.tl?5:0),nex=A.filter((a,i)=>!gpSk(dr,i)).length;
  const cur=A.findIndex((a,i)=>!dr.x[i].every(s=>s.d));const ci=cur<0?0:cur;const used=[...new Set(A.map(a=>a.tech).filter(Boolean))];
  const hello=ST.prof.name?`Bom treino, ${esc(ST.prof.name)} · `:'';
  let h=banner('ban_treino')+bkWarn()+whereStrip()+missionsCard()+weekStrip()+`<section class="hero"><div><p class="kick">${hello}${esc(P.n)} · ${esc(P.d)}</p><h1>${esc(D.n)}</h1>
