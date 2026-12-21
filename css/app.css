@@ -522,3 +522,19 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px rgba(255,90,31,.35)
 .gprir{font-size:12px;padding:4px 8px}.gprow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
 .gprow .chip[aria-pressed=true]{background:#ff5a1f;color:#fff;border-color:#ff5a1f}.gprq{font-size:13px;color:#9aa0a6;display:block;margin-top:6px}
 .tag.bs{background:#2b3a55;color:#cfe0ff}
+
+/* grupo 2 */
+.wkstrip{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#16181b;border:1px solid #2a2d33;border-radius:16px;padding:12px 16px;margin:0 0 14px;color:inherit;text-decoration:none}
+.wkstrip .wm{margin:2px 0 0;font-weight:700}.wkgo{font-size:28px;color:#ff5a1f}
+.wkdots{display:inline-flex;gap:4px;vertical-align:middle;margin-right:4px}.wkdots i{width:12px;height:12px;border-radius:50%;background:#2c2f34;display:inline-block}.wkdots i.on{background:#ff5a1f}
+.wkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.wkav svg{width:100%;height:auto;max-height:420px}
+@media(max-width:620px){.wkgrid{grid-template-columns:1fr}.wkav svg{max-height:340px}}
+.wklist{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wkg{background:#16181b;border:1px solid #2a2d33;border-left:4px solid #555;border-radius:12px;padding:8px 10px;display:grid}
+.wkg b{font-size:24px}.wkg small{color:#9aa0a6}.wkg.lo{border-left-color:#6b7280}.wkg.ok{border-left-color:#1f9d55}.wkg.hi{border-left-color:#ff5a1f}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ach{background:#16181b;border:1px solid #2a2d33;border-radius:14px;padding:12px;display:grid;gap:2px;opacity:.55;filter:grayscale(1)}
+.ach.ok{opacity:1;filter:none;border-color:rgba(255,90,31,.5);background:linear-gradient(160deg,#24170f,#16181b)}
+.ach .aic{font-size:30px}.ach small{color:#9aa0a6;font-size:12px}.apb{height:6px;background:#2a2d33;border-radius:4px;overflow:hidden;margin-top:6px}.apb i{display:block;height:100%;background:#ff5a1f}
+.achnew{display:grid;gap:8px;margin:0 0 12px}.achnew>div{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#ff5a1f,#c23d0c);color:#fff;border-radius:14px;padding:10px 14px}
+.achnew .aic{font-size:34px}.achnew small{display:block;opacity:.9;font-weight:700;color:#fff!important}.achnew b{display:block;font-size:18px}.achnew .small{color:#fff;opacity:.9}
+.shimg{width:100%;max-width:420px;display:block;margin:10px auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
