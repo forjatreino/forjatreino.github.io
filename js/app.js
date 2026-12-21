@@ -478,6 +478,82 @@ function startLoad(id,a){const x=EX[id],p=ST.prof,w=lastBw();if(!w||!x||x.g==='H
  const lv=p.lvl0||p.lvl;r*={zero:.5,ini:.6,int:.85,ava:1}[lv]||.6;if(p.sex==='f')r*=['Pernas','Posterior','Glúteos','Panturrilha'].includes(x.g)?.75:.6;if(+p.age>=50)r*=.85;
  if(a&&a.max>=12)r*=.85;else if(a&&a.max<=6)r*=1.1;
  const inc=x.eq==='bb'?2.5:2,min=x.eq==='bb'?(x.comp?20:10):2;return Math.max(min,Math.round(w*r/inc)*inc)}
+
+/* ---------- modo treino guiado ---------- */
+let GP=null;
+function gpStep(eq){return eq==='bb'?2.5:eq==='db'?2:1}
+function gpOpen(){const pk=ST.prof.prog,D=getDay(pk,selDay),dr=draft(pk,selDay);const A=D.ex.map(adapt);
+ let i=dr.x.findIndex(s=>!s.every(q=>q.d));if(i<0)i=A.length;
+ GP={i,ph:i<A.length?'prep':'end',end:0,tot:0,id:0,pause:0,left:0};
+ let el=document.getElementById('gp');if(!el){el=document.createElement('div');el.id='gp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Treino guiado');document.body.appendChild(el);
+  el.addEventListener('click',gpClick);el.addEventListener('change',gpChange)}
+ el.hidden=false;document.body.classList.add('gpon');try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ try{if(!WL)wlOn(true)}catch(e){}
+ if(GP.ph==='prep')gpTimer(10);else gpRender()}
+function gpClose(){clearInterval(GP&&GP.id);GP=null;const el=document.getElementById('gp');if(el){el.hidden=true;el.innerHTML=''}document.body.classList.remove('gpon');route(true)}
+function gpCtx(){const pk=ST.prof.prog,D=getDay(pk,selDay),dr=draft(pk,selDay);return {pk,D,dr,A:D.ex.map(adapt)}}
+function gpTimer(sec,ph){clearInterval(GP.id);if(ph)GP.ph=ph;GP.tot=sec;GP.end=Date.now()+sec*1000;GP.pause=0;gpRender();GP.id=setInterval(gpTick,250);gpTick()}
+function gpTick(){if(!GP||GP.pause)return;const left=Math.max(0,Math.ceil((GP.end-Date.now())/1000));const t=document.getElementById('gpt');
+ if(t)t.textContent=GP.ph==='prep'?String(left).padStart(2,'0'):mmss(left);const bar=document.getElementById('gpbar');if(bar)bar.style.width=(100-left/GP.tot*100)+'%';
+ if(left<=3&&left>0&&GP.lastB!==left){GP.lastB=left;beep1(520)}
+ if(left===0){clearInterval(GP.id);beep1(880);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}GP.lastB=0;
+  if(GP.ph==='rest'&&GP.next){GP.i=GP.next.i;GP.next=null}GP.ph='set';gpRender()}}
+function gpSetVal(s,a,x,sg,j){const pv=sg.prev[j];return {kg:s.kg!==''&&s.kg!=null?s.kg:(pv?pv[0]:(sg.kg!==''?sg.kg:(x.eq==='bw'||x.eq==='bar'?0:''))),r:s.r!==''&&s.r!=null?s.r:(pv?pv[1]:a.min)}}
+function gpRender(){const el=document.getElementById('gp');if(!el||!GP)return;const {D,dr,A}=gpCtx();const N=A.length;
+ if(GP.i>=N||GP.ph==='end'){clearInterval(GP.id);let ns=0,vol=0;dr.x.forEach(sx=>sx.forEach(q=>{if(q.d){ns++;vol+=(+q.kg||0)*(+q.r||0)}}));const mins=dr.start?Math.max(1,Math.round((Date.now()-dr.start)/60000)):0;
+  el.innerHTML=`<div class="gph"><button class="gpx" data-g="close" aria-label="Fechar">✕</button><span>Fim do treino</span></div><div class="gpbody gpend"><p class="kick">${esc(D.n)}</p><h2>Treino concluído!</h2>
+  <div class="fgrid">${[['Tempo',mins+' min'],['Séries feitas',ns],['Volume',Math.round(vol).toLocaleString('pt-BR')+' kg']].map(([l,v])=>`<div class="fc"><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+  <p class="small">Salve para registrar no histórico e atualizar as cargas do próximo treino.</p></div><div class="gpf"><button class="sec" data-g="back">Voltar</button><button class="pri" data-g="save">Salvar treino</button></div>`;return}
+ const a=A[GP.i],x=EX[a.id],sets=dr.x[GP.i],sg=suggest(a.id,a);const j=sets.findIndex(q=>!q.d);const cur=j<0?sets.length-1:j;const done=j<0;
+ const rng=a.min===a.max?a.min:a.min+'–'+a.max;const note=(ST.prof.notes||{})[a.id]||'';
+ const rows=sets.map((q,k)=>{const v=gpSetVal(q,a,x,sg,k);return `<div class="gps${q.d?' ok':''}${k===cur&&!done?' cur':''}"><span class="gpn">${q.d?'✓':k+1}</span>
+  <div class="gpv"><button class="sb" data-g="r:${k}:-1" aria-label="Menos repetições">−</button><b>${v.r}</b><small>reps</small><button class="sb" data-g="r:${k}:1" aria-label="Mais repetições">+</button></div>
+  <div class="gpv"><button class="sb" data-g="kg:${k}:-1" aria-label="Menos carga">−</button><b>${fmt(+v.kg||0)}</b><small>kg${x.eq==='db'?' cada':''}</small><button class="sb" data-g="kg:${k}:1" aria-label="Mais carga">+</button></div>
+  ${q.d?`<button class="mini" data-g="undo:${k}">Desfazer</button>`:''}</div>`}).join('');
+ let panel='';
+ if(GP.ph==='prep')panel=`<div class="gpp"><div class="gpbar"><i id="gpbar"></i></div><b id="gpt" class="gpbig">10</b><span>Prepare-se!</span><div class="row"><button class="sec" data-g="go">Começar já</button></div></div>`;
+ else if(GP.ph==='rest'){const nx=GP.next?`Próximo: ${esc(EX[A[GP.next.i].id].n)}`:`Próxima: série ${cur+1} de ${sets.length}`;
+  panel=`<div class="gpp"><div class="gpbar"><i id="gpbar"></i></div><b id="gpt" class="gpbig">${mmss(GP.tot)}</b><span>Descanso · ${nx}</span><div class="row"><button class="sec" data-g="pause">${GP.pause?'▶ Continuar':'❚❚ Pausar'}</button><button class="sec" data-g="add15">+15 s</button><button class="sec" data-g="skip">Pular</button></div></div>`}
+ else panel=done?`<div class="gpp"><b class="gpmid">Exercício concluído ✓</b><span>${GP.i+1<N?'Próximo: '+esc(EX[A[GP.i+1].id].n):'Último exercício do treino'}</span></div>`
+  :`<div class="gpp"><b class="gpmid">Série ${cur+1} de ${sets.length}</b><span>${rng} reps · descanso depois: ${a.rest<60?a.rest+' s':mmss(a.rest)}</span><button class="pri big" data-g="done">Série feita ✓</button></div>`;
+ el.innerHTML=`<div class="gph"><button class="gpx" data-g="close" aria-label="Fechar treino guiado">✕</button><span>Exercício ${GP.i+1}/${N}</span><div class="gpprog"><i style="width:${GP.i/N*100}%"></i></div></div>
+ <div class="gpbody"><div class="gpt1"><div><h2>${esc(x.n)}</h2><p class="small">${esc(x.m)}${x.m2?', '+esc(x.m2):''}</p></div><button class="gpi" data-show="${a.id}" aria-label="Como fazer">i</button></div>
+ <div class="gpm">${media(a.id)}</div>
+ <p class="gpmeta">${a.sets} × ${rng} reps · descanso ${a.rest<60?a.rest+' s':mmss(a.rest)} · Vel. C/E ${cadTxt(a.cad)}${a.tech?` · <span class="tag">${TECH[a.tech].n}</span>`:''}</p>
+ <div class="gplist">${rows}<button class="mini" data-g="addset">+ Adicionar série</button></div>
+ ${a.tech?`<p class="how"><b>${TECH[a.tech].n}:</b> ${TECH[a.tech].d}</p>`:''}<p class="sug ${sg.cls||''}">${esc(sg.msg)}</p>
+ <div class="gptools"><select data-gsw aria-label="Substituir exercício"><option value="">⇄ Substituir</option>${alts(a.id).map(k=>`<option value="${k}">${esc(EX[k].n)}</option>`).join('')}</select>
+ <select data-gtc aria-label="Técnica"><option value="">Técnica: ${a.tech?TECH[a.tech].n:'nenhuma'}</option><option value="none">Sem técnica</option>${Object.entries(TECH).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</select>
+ <button class="sec" data-g="note">+ Nota</button></div>${note?`<p class="gpnote">📝 ${esc(note)}</p>`:''}</div>
+ <div class="gpf2">${panel}<div class="gpf"><button class="sec" data-g="prev"${GP.i===0?' disabled':''}>Voltar</button><button class="pri" data-g="next">${GP.i+1<N?'Próximo':'Finalizar'}</button></div></div>`;
+ if(GP.ph!=='set')gpTick()}
+function gpGo(i){clearInterval(GP.id);GP.next=null;GP.i=i;const {dr,A}=gpCtx();if(i>=A.length){GP.ph='end';gpRender();return}
+ const fresh=!dr.x[i].some(q=>q.d);if(fresh)gpTimer(10,'prep');else{GP.ph='set';gpRender()}}
+function gpClick(e){const t=e.target.closest('button');if(!t||!GP)return;if(t.dataset.show)return;const g=t.dataset.g;if(!g)return;e.stopPropagation();
+ const {pk,D,dr,A}=gpCtx();const a=A[GP.i],x=a&&EX[a.id],sets=a&&dr.x[GP.i];
+ if(g==='close'){gpClose();return}
+ if(g==='save'){gpClose();finish();return}
+ if(g==='back'){gpGo(A.length-1);return}
+ if(g==='prev'){if(GP.i>0)gpGo(GP.i-1);return}
+ if(g==='next'){gpGo(GP.i+1);return}
+ if(g==='go'){clearInterval(GP.id);GP.ph='set';gpRender();return}
+ if(g==='pause'){if(GP.pause){GP.end=Date.now()+GP.left*1000;GP.pause=0;GP.id=setInterval(gpTick,250)}else{GP.left=Math.max(0,(GP.end-Date.now())/1000);GP.pause=1;clearInterval(GP.id)}gpRender();return}
+ if(g==='add15'){GP.end+=15000;GP.tot+=15;gpTick();return}
+ if(g==='skip'){GP.end=Date.now();gpTick();return}
+ if(g==='addset'){const l=sets[sets.length-1];sets.push({kg:l?l.kg:'',r:'',d:0});saveDrafts();gpRender();return}
+ if(g==='note'){const v=prompt('Nota para '+x.n+' (ex.: altura do banco, pegada):',(ST.prof.notes||{})[a.id]||'');if(v!==null){ST.prof.notes=Object.assign({},ST.prof.notes,{[a.id]:v.trim().slice(0,200)});saveProf();gpRender()}return}
+ const [k,js,dd]=g.split(':');const jj=+js;
+ if(k==='undo'){sets[jj].d=0;saveDrafts();gpRender();return}
+ if(k==='r'||k==='kg'){const sg=suggest(a.id,a),v=gpSetVal(sets[jj],a,x,sg,jj);if(k==='r')sets[jj].r=Math.max(0,(+v.r||0)+(+dd));else sets[jj].kg=Math.max(0,Math.round(((+v.kg||0)+(+dd)*gpStep(x.eq))*10)/10);
+  if(k==='kg')for(let q=jj+1;q<sets.length;q++)if(!sets[q].d)sets[q].kg=sets[jj].kg;saveDrafts();gpRender();return}
+ if(g==='done'){const j=sets.findIndex(q=>!q.d);if(j<0)return;const sg=suggest(a.id,a),v=gpSetVal(sets[j],a,x,sg,j);
+  if(v.kg===''){toast('Ajuste a carga com + antes de marcar a série.');return}
+  sets[j].kg=v.kg;sets[j].r=v.r;sets[j].d=1;if(!dr.start)dr.start=Date.now();for(let q=j+1;q<sets.length;q++)if(!sets[q].d&&(sets[q].kg===''||sets[q].kg==null))sets[q].kg=v.kg;saveDrafts();
+  const last=sets.every(q=>q.d);if(last){if(GP.i+1<A.length){GP.next={i:GP.i+1};gpTimer(Math.min(a.rest,120),'rest')}else{GP.ph='end';gpRender()}}else gpTimer(a.rest,'rest');return}}
+function gpChange(e){const t=e.target;if(!GP||!t.value)return;const {pk,D}=gpCtx();const i=GP.i,k=pk+':'+selDay;
+ if(t.dataset.gsw!==undefined){if(i<D.base){ST.prof.swaps=Object.assign({},ST.prof.swaps,{[k+':'+i]:t.value})}else{const xt=[...(ST.prof.extra||{})[k]];xt[i-D.base]=[t.value,...xt[i-D.base].slice(1)];ST.prof.extra=Object.assign({},ST.prof.extra,{[k]:xt})}
+  const dr=draft(pk,selDay);dr.x[i]=freshSets(getDay(pk,selDay).ex[i]);saveDrafts();saveProf();toast('Exercício substituído.');gpRender();return}
+ if(t.dataset.gtc!==undefined){ST.prof.techs=Object.assign({},ST.prof.techs,{[k+':'+i]:t.value});saveProf();toast('Técnica alterada.');gpRender()}}
 function vHoje(){
  const pk=ST.prof.prog,P=PR[pk];if(selDay===null||selDay>=P.days.length)selDay=nextDay(pk);
  const D=getDay(pk,selDay),dr=draft(pk,selDay);
@@ -487,7 +563,7 @@ function vHoje(){
  let h=banner('ban_treino')+bkWarn()+whereStrip()+missionsCard()+`<section class="hero"><div><p class="kick">${hello}${esc(P.n)} · ${esc(P.d)}</p><h1>${esc(D.n)}</h1>
  <p class="lead">${A.length} exercícios · ${nsets} séries · cerca de ${mins} min · ${rir()}</p>
  <div class="chips" role="group" aria-label="Escolher o treino do dia">${P.days.map((d,i)=>`<button class="chip" data-day="${i}" aria-pressed="${i===selDay}">${esc(d.n)}</button>`).join('')}</div>
- <div class="row"><button class="pri" id="finish">Concluir e salvar treino</button><button class="sec" id="reset">Recomeçar</button><button class="sec" id="wl" aria-pressed="${!!WL}">${WL?'Tela acesa ✓':'Manter tela acesa'}</button>${plOk()?`<a class="sec lnkb" href="${esc(ST.prof.pl)}" target="_blank" rel="noopener">♪ Minha playlist</a>`:`<a class="sec lnkb" href="#musica">♪ Música</a>`}</div>
+ <button class="pri" id="gpgo">▶ Começar treino guiado</button><div class="row"><button class="pri" id="finish">Concluir e salvar treino</button><button class="sec" id="reset">Recomeçar</button><button class="sec" id="wl" aria-pressed="${!!WL}">${WL?'Tela acesa ✓':'Manter tela acesa'}</button>${plOk()?`<a class="sec lnkb" href="${esc(ST.prof.pl)}" target="_blank" rel="noopener">♪ Minha playlist</a>`:`<a class="sec lnkb" href="#musica">♪ Música</a>`}</div>
  <p class="tiph"><b>Dica do dia:</b> ${tipToday()[1]}</p></div>
  <div class="hfig">${media(A[ci].id)}<p class="cap"><span>${cur<0?'Tudo feito!':'Agora: '+esc(EX[A[ci].id].n)}</span><small>${IMG[A[ci].id]?'Toque no exercício para ver dicas':'Silhueta clara = posição final'}</small></p></div></section>`;
  h+=todayList(A,dr)+prePanel(dr);if(used.length)h+=techBox(used,A);
@@ -1590,6 +1666,7 @@ V.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.rmx!==undefined){const pk=ST.prof.prog,k=pk+':'+selDay,D=getDay(pk,selDay),j=+t.dataset.rmx;const xt=[...ST.prof.extra[k]];xt.splice(j,1);ST.prof.extra=Object.assign({},ST.prof.extra,{[k]:xt});const dr=draft(pk,selDay);dr.x.splice(D.base+j,1);saveDrafts();saveProf();route(true);return}
  if(t.dataset.add!==undefined){const dr=draft(ST.prof.prog,selDay),arr=dr.x[+t.dataset.add];const l=arr[arr.length-1];arr.push({kg:l?l.kg:'',r:'',d:0});saveDrafts();route(true);return}
  if(t.dataset.goex!==undefined){const el=document.getElementById('ex-'+t.dataset.goex);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(t.id==='gpgo'){gpOpen();return}
  if(t.id==='wl'){if(WL)wlOff();else wlOn();return}
  if(t.id==='reset'){delete DR[ST.prof.prog+':'+selDay];saveDrafts();route(true);toast('Treino recomeçado.');return}
  if(t.id==='finish'){finish();return}
