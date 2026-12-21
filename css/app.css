@@ -571,3 +571,16 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px rgba(255,90,31,.35)
 .mulist li.on>button:first-child{color:#ff5a1f;font-weight:800}.mulist li>button:first-child{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .muauto{display:flex!important;gap:8px;align-items:center}
 .gpvoz.muon,[data-mus].muon{border-color:#ff5a1f;color:#ff5a1f}
+
+/* rodada 6: tela enxuta */
+.hero.lean{display:block;padding:20px 18px 16px}.hero.lean h1{margin:2px 0 2px;font-size:38px}.hero.lean .lead{margin:0 0 10px}
+.hero.lean .pri.big{width:100%;min-height:56px;font-size:19px;margin:12px 0 10px}
+.icorow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.icorow button{display:grid;gap:2px;justify-items:center;background:#1b1d21;border:1px solid #2c2f34;color:#e8e8e8;border-radius:14px;padding:8px 4px;font-size:13px;min-height:58px}
+.icorow button span{font-size:20px}.icorow button[aria-expanded=true],.icorow .muon{border-color:#ff5a1f;color:#ff5a1f}
+.tlrow.lean{margin:10px 0 0}.lnote>*{display:block;margin:0 0 12px!important;padding:10px 14px!important;font-size:14px}
+.lnlist{display:grid;gap:6px;margin:14px 0}.lrow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;text-align:left;background:#16181b;border:1px solid #2a2d33;border-radius:14px;padding:10px 12px;color:inherit;width:100%}
+.lrow .ln{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#24272c;font-weight:800;font-size:14px}.lrow.ok .ln{background:#1f9d55;color:#fff}.lrow.ok{opacity:.7}
+.lrow .lt{display:grid}.lrow .lt b{font-size:16px}.lrow small{color:#9aa0a6}.lrow .lk{font-weight:800;color:#ffb38f;white-space:nowrap}.lrow.skipd{opacity:.45}
+details.manual,details.lmore{background:#121417;border:1px solid #23262b;border-radius:16px;padding:6px 12px;margin:10px 0}
+details.manual>summary,details.lmore>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.lmbtn{margin:6px 0 10px}.ex.flash{outline:2px solid #ff5a1f;outline-offset:2px}

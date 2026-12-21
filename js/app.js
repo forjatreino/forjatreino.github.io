@@ -238,8 +238,77 @@ X('socopeso','Socos com halteres leves','front','db','HIIT','Ombros','Core e con
 X('stepuprap','Subida rápida no banco','lunge','bw','HIIT','Quadríceps e glúteos','Panturrilhas e condicionamento',0,'Banco firme de 30 a 45 cm|Suba apoiando o pé inteiro e estenda o quadril no alto|Desça e troque a perna em ritmo constante','Impulsionar com a perna de baixo|Banco instável');
 
 X('encolhtras','Encolhimento com barra atrás do corpo','shrug','bb','Costas','Trapézio superior','Romboides e antebraços',0,'Barra atrás das coxas, pegada na largura dos ombros|Suba os ombros para cima e levemente para trás|Segure 1 s no topo','Dobrar os cotovelos|Girar os ombros');
+
+/* novos: livres, mobilidade, máquinas e polias */
+X('pontechao','Ponte de glúteo no chão com halter','hip','db','Glúteos','Glúteo máximo','Posteriores',0,'Deitado de costas, joelhos dobrados e pés firmes|Halter apoiado sobre o quadril|Suba o quadril apertando os glúteos e segure 1 s','Arquear a lombar no topo|Empurrar pela ponta dos pés');
+X('coice4','Coice de glúteo em quatro apoios','kick','bw','Glúteos','Glúteo máximo','Posteriores e core',0,'Mãos sob os ombros e joelhos sob o quadril|Empurre o calcanhar para o teto com o joelho dobrado|Quadril nivelado, sem girar','Arquear a lombar|Balançar o tronco');
+X('frogpump','Frog pump (ponte com pés unidos)','hip','bw','Glúteos','Glúteo máximo','Adutores',0,'Deitado, solas dos pés unidas e joelhos abertos|Suba o quadril rápido e aperte os glúteos|Séries longas, 20 a 30 repetições','Usar a lombar em vez do glúteo|Descer sem controle');
+X('nordica','Flexão nórdica','gm','bw','Posterior','Posteriores da coxa','Glúteos e panturrilhas',0,'Ajoelhado, calcanhares presos (parceiro ou apoio)|Desça o corpo inteiro reto, o mais devagar possível|Amorteça com as mãos e volte empurrando','Dobrar o quadril|Despencar sem controle');
+X('flexorah','Flexora deitado com halter','kick','db','Posterior','Posteriores da coxa','Panturrilhas',0,'Deitado de bruços no banco, halter preso entre os pés|Dobre os joelhos trazendo o halter perto dos glúteos|Desça devagar','Tirar o quadril do banco|Soltar o halter de uma vez');
+X('ponteposter','Ponte com pés no banco (posterior)','hip','bw','Posterior','Posteriores da coxa','Glúteos',0,'Costas no chão e calcanhares sobre o banco, pernas quase estendidas|Suba o quadril empurrando os calcanhares|Desça devagar','Joelhos muito dobrados (vira exercício de glúteo)|Arquear a lombar');
+X('deadbug','Dead bug','crunch','bw','Abdômen','Transverso e reto do abdômen','Flexores do quadril',0,'Deitado, braços para o teto e joelhos a 90°|Estenda braço e perna opostos devagar|Lombar colada no chão o tempo todo','Lombar descolando|Movimento rápido');
+X('canoa','Canoa (hollow hold)','crunch','bw','Abdômen','Reto do abdômen','Flexores do quadril',0,'Deitado, lombar pressionada no chão|Tire ombros e pernas do chão, braços estendidos atrás da cabeça|Segure a posição respirando','Lombar arqueada|Prender a respiração');
+X('abdrev','Abdominal reverso','crunch','bw','Abdômen','Reto do abdômen (porção inferior)','Flexores do quadril',0,'Deitado, mãos ao lado do corpo e joelhos dobrados|Enrole o quadril trazendo os joelhos ao peito|Desça devagar sem encostar os pés','Embalo com as pernas|Puxar com o pescoço');
+X('abdtrad','Abdominal tradicional (crunch)','crunch','bw','Abdômen','Reto do abdômen','Oblíquos',0,'Deitado, joelhos dobrados e mãos atrás da cabeça|Suba só até tirar as escápulas do chão|Expire subindo e desça devagar','Puxar a cabeça com as mãos|Subir com embalo');
+X('carregaun','Carregamento unilateral (mala)','shrug','db','Abdômen','Oblíquos e quadrado lombar','Antebraço e trapézio',0,'Halter pesado em uma mão só|Caminhe com o tronco reto, sem tombar para o lado|Troque de mão a cada percurso','Inclinar o tronco|Ombro caído');
+X('pranchaarr','Prancha com arrasto de halter','pushup','db','Abdômen','Core (anti-rotação)','Ombros e peito',0,'Prancha alta com um halter ao lado do corpo|Puxe o halter para o outro lado com a mão oposta|Quadril parado, sem girar','Girar o quadril|Pés muito juntos');
+X('scott','Rosca Scott com barra (banco inclinado)','curl','bb','Bíceps','Bíceps braquial','Braquial',0,'Braços apoiados no encosto de um banco inclinado|Suba sem tirar os cotovelos do apoio|Desça até quase estender, sem travar','Levantar os cotovelos|Soltar a barra na descida');
+X('waiter','Rosca Waiter (halter com as duas mãos)','curl','db','Bíceps','Bíceps braquial','Braquial',0,'Segure uma ponta do halter com as duas palmas, como uma bandeja|Cotovelos colados no corpo|Suba até a altura do peito','Balançar o tronco|Cotovelos abrindo');
+X('flexdiam','Flexão diamante','pushup','bw','Tríceps','Tríceps','Peitoral e ombros',1,'Mãos juntas formando um diamante sob o peito|Cotovelos junto ao corpo|Corpo reto, desça até o peito tocar as mãos','Cotovelos abertos|Quadril caindo');
+X('paralelas','Mergulho nas paralelas','tri','bw','Tríceps','Tríceps e peitoral inferior','Ombros',1,'Braços estendidos sobre as barras, ombros para baixo|Desça até o cotovelo a 90°|Tronco reto foca o tríceps; inclinado, o peito','Descer demais e forçar o ombro|Encolher os ombros');
+X('ytw','Y-T-W no banco inclinado','lateral','db','Ombros','Deltoide posterior e trapézio médio','Manguito rotador',0,'Deitado de bruços no banco inclinado, halteres bem leves|Faça um Y, depois um T e depois um W com os braços|Polegares para cima e escápulas apertadas','Carga pesada|Encolher os ombros');
+X('cubanpress','Cuban press com halteres','upright','db','Ombros','Manguito rotador e deltoides','Trapézio',0,'Halteres leves, suba como uma remada alta até os cotovelos na altura dos ombros|Gire os antebraços para cima mantendo os cotovelos|Empurre acima da cabeça e volte na ordem inversa','Carga pesada|Cotovelos caindo antes de girar');
+X('svend','Svend press (anilha ou halter)','front','db','Peito','Peitoral (porção interna)','Deltoide anterior',0,'Aperte uma anilha (ou halter) entre as palmas na frente do peito|Empurre para frente apertando as mãos o tempo todo|Volte devagar sem soltar a pressão','Carga pesada|Afrouxar as mãos');
+X('flexarq','Flexão arqueiro','pushup','bw','Peito','Peitoral maior','Tríceps e ombros',1,'Mãos bem abertas|Desça para um lado, dobrando um braço e esticando o outro|Alterne os lados','Quadril girando|Descer pouco');
+X('reminv','Remada invertida (barra no rack)','row','bw','Costas','Dorsais e romboides','Bíceps e deltoide posterior',1,'Barra na altura do quadril, corpo reto embaixo dela|Puxe o peito até a barra apertando as escápulas|Desça controlando','Quadril caindo|Puxar só com os braços');
+X('seal','Remada Seal (deitado no banco)','row','db','Costas','Dorsais e romboides','Bíceps e deltoide posterior',1,'Deitado de bruços em um banco alto, halteres pendurados|Puxe até a lateral do tronco sem tirar o peito do banco|Desça até esticar os braços','Tirar o peito do banco|Balançar');
+X('rottor','Rotação torácica em quatro apoios','crunch','bw','Mobilidade','Coluna torácica','Ombros',0,'Em quatro apoios, uma mão atrás da cabeça|Gire o cotovelo para o teto olhando para ele|Volte até o cotovelo tocar o braço de apoio','Girar o quadril|Movimento rápido');
+X('quad9090','Quadril 90/90','lunge','bw','Mobilidade','Rotadores do quadril','Glúteos',0,'Sentado com as duas pernas dobradas a 90°, uma à frente e outra ao lado|Tronco alto e incline à frente sobre a perna da frente|Troque de lado girando os joelhos','Arredondar as costas|Forçar a dor');
+X('gatovaca','Gato-vaca','crunch','bw','Mobilidade','Coluna','Core',0,'Em quatro apoios|Arredonde as costas olhando para o umbigo|Depois afunde a coluna olhando para frente, devagar','Movimento rápido|Prender a respiração');
+X('ombrobast','Abertura de ombro com bastão','lateral','bw','Mobilidade','Ombros e peitoral','Manguito rotador',0,'Segure um bastão ou cabo de vassoura com as mãos bem afastadas|Passe por cima da cabeça até atrás do corpo, braços estendidos|Volte devagar; aproxime as mãos aos poucos','Dobrar os cotovelos|Arquear a lombar');
+X('agachprof','Agachamento profundo com alcance','squat','bw','Mobilidade','Quadril e tornozelos','Coluna torácica',0,'Desça no agachamento mais fundo possível, calcanhares no chão|Cotovelos empurram os joelhos para fora|Estenda um braço para o teto girando o tronco','Calcanhar saindo do chão|Costas muito arredondadas');
+X('worldgreat','Maior alongamento do mundo','lunge','bw','Mobilidade','Quadril, posteriores e coluna torácica','Ombros',0,'Afundo longo com as mãos no chão por dentro do pé da frente|Leve o cotovelo até o tornozelo|Gire o tronco e estenda o braço para o teto','Joelho de trás afundando|Pressa');
+X('tornoz','Mobilidade de tornozelo na parede','lunge','bw','Mobilidade','Tornozelos','Panturrilhas',0,'Pé a um palmo da parede, joelho da frente apontando para ela|Leve o joelho até tocar a parede sem tirar o calcanhar|Afaste o pé aos poucos','Calcanhar levantando|Joelho caindo para dentro');
+X('legpress','Leg press 45°','squat','mq','Pernas','Quadríceps e glúteos','Posteriores e adutores',1,'Costas e quadril colados no encosto|Pés na largura dos ombros, no meio da plataforma|Desça até 90° sem tirar o quadril e suba sem travar os joelhos','Quadril saindo do encosto|Joelhos caindo para dentro');
+X('hackmq','Agachamento hack na máquina','squat','mq','Pernas','Quadríceps','Glúteos',1,'Costas no encosto e ombros sob as almofadas|Pés um pouco à frente|Desça fundo controlando e suba pelo meio do pé','Calcanhar saindo|Joelhos para dentro');
+X('smith','Agachamento no Smith','squat','mq','Pernas','Quadríceps e glúteos','Posteriores',1,'Barra guiada no trapézio, pés um pouco à frente|Desça até a coxa paralela|Suba empurrando o chão','Pés embaixo da barra demais|Lombar arredondando');
+X('extensora','Cadeira extensora','kick','mq','Pernas','Quadríceps','—',0,'Joelho alinhado ao eixo da máquina|Estenda as pernas e segure 1 s no topo|Desça devagar','Tirar o quadril do banco|Descer de uma vez');
+X('flexdeit','Mesa flexora','kick','mq','Posterior','Posteriores da coxa','Panturrilhas',0,'Deitado de bruços, rolo acima dos calcanhares|Dobre os joelhos sem tirar o quadril da mesa|Desça devagar','Quadril subindo|Balançar');
+X('flexsent','Cadeira flexora','kick','mq','Posterior','Posteriores da coxa','Panturrilhas',0,'Sentado, joelho alinhado ao eixo e coxa presa pela almofada|Puxe os calcanhares para baixo e para trás|Volte devagar','Tirar o quadril do banco|Descer de uma vez');
+X('abdutora','Cadeira abdutora','hip','mq','Glúteos','Glúteo médio','Glúteo mínimo',0,'Sentado com as costas apoiadas|Abra as pernas contra as almofadas e segure 1 s|Volte devagar sem bater os pesos','Usar embalo|Tirar o quadril do banco');
+X('adutora','Cadeira adutora','hip','mq','Pernas','Adutores','—',0,'Sentado com as costas apoiadas, pernas abertas|Feche as pernas contra as almofadas|Volte devagar até sentir o alongamento','Abrir demais|Usar embalo');
+X('gluteomq','Glúteo na polia (coice)','kick','cb','Glúteos','Glúteo máximo','Posteriores',0,'Tornozeleira presa à polia baixa|Tronco levemente inclinado, apoiado no aparelho|Leve a perna para trás apertando o glúteo','Arquear a lombar|Girar o quadril');
+X('pantmq','Panturrilha em pé na máquina','calf','mq','Panturrilha','Gastrocnêmio','Sóleo',0,'Ombros sob as almofadas, ponta dos pés no degrau|Desça o calcanhar até alongar|Suba o máximo e segure 1 s','Dobrar os joelhos|Repetições curtas');
+X('pantleg','Panturrilha no leg press','calf','mq','Panturrilha','Gastrocnêmio','Sóleo',0,'Pernas estendidas, só a ponta dos pés na plataforma|Empurre com os dedos e volte alongando|Joelhos estendidos, sem travar','Dobrar os joelhos|Pés escorregando');
+X('pantsent','Panturrilha sentado na máquina','calf','mq','Panturrilha','Sóleo','Gastrocnêmio',0,'Sentado, almofada sobre as coxas perto dos joelhos|Desça os calcanhares e suba o máximo|Segure 1 s no topo','Embalo|Repetições curtas');
+X('puxada','Puxada frontal na polia','pullup','cb','Costas','Latíssimo do dorso','Bíceps e romboides',1,'Pegada um pouco mais aberta que os ombros|Puxe a barra até a parte de cima do peito, peito para frente|Volte esticando os braços','Puxar atrás da nuca|Inclinar demais o tronco');
+X('puxadasup','Puxada supinada na polia','pullup','cb','Costas','Latíssimo do dorso','Bíceps',1,'Pegada supinada na largura dos ombros|Puxe até o peito levando os cotovelos para baixo|Volte devagar','Balançar o tronco|Encurtar a descida');
+X('puxadatri','Puxada com triângulo','pullup','cb','Costas','Latíssimo do dorso','Romboides e bíceps',1,'Pegue o triângulo (pegada neutra)|Puxe até o peito com os cotovelos colados|Volte esticando bem','Inclinar para trás demais|Encolher os ombros');
+X('remsent','Remada sentada na polia','row','cb','Costas','Dorsais e romboides','Bíceps e deltoide posterior',1,'Pés apoiados, joelhos levemente dobrados|Puxe o triângulo até o abdômen, peito aberto|Volte sem arredondar as costas','Balançar o tronco|Arredondar a lombar');
+X('remmaq','Remada na máquina (articulada)','row','mq','Costas','Dorsais e romboides','Bíceps',1,'Peito apoiado na almofada|Puxe as alças levando os cotovelos para trás|Volte devagar alongando','Tirar o peito do apoio|Encolher os ombros');
+X('pulldown','Pulldown com braços estendidos','pullover','cb','Costas','Latíssimo do dorso','Tríceps (cabeça longa)',0,'Em pé de frente para a polia alta, barra reta|Braços quase estendidos, leve a barra até as coxas|Volte até a altura da cabeça','Dobrar os cotovelos|Usar o tronco');
+X('graviton','Barra fixa assistida (graviton)','pullup','mq','Costas','Latíssimo do dorso','Bíceps',1,'Joelhos na plataforma; mais peso = mais ajuda|Puxe até o queixo passar a barra|Diminua a ajuda com o tempo','Descer de uma vez|Balançar');
+X('supmaq','Supino máquina (chest press)','bench','mq','Peito','Peitoral maior','Tríceps e deltoide anterior',1,'Alças na altura do meio do peito|Escápulas encaixadas no encosto|Empurre sem travar os cotovelos e volte devagar','Ombros saindo do encosto|Descer de uma vez');
+X('voador','Voador (peck deck)','fly','mq','Peito','Peitoral maior','Deltoide anterior',0,'Cotovelos levemente dobrados e na altura dos ombros|Feche os braços na frente do peito e aperte 1 s|Abra devagar até alongar','Ombros subindo|Abrir demais');
+X('crossover','Crossover na polia','fly','cb','Peito','Peitoral maior','Deltoide anterior',0,'Polias altas, um passo à frente e tronco levemente inclinado|Junte as mãos na frente do quadril num arco|Volte devagar com os cotovelos levemente dobrados','Virar um supino|Ombros para frente');
+X('crossbaixo','Crossover de baixo para cima','fly','cb','Peito','Peitoral superior','Deltoide anterior',0,'Polias baixas, palmas para cima|Suba as mãos num arco até a altura dos ombros|Desça controlando','Dobrar muito os cotovelos|Usar o tronco');
+X('supsmith','Supino inclinado no Smith','bench','mq','Peito','Peitoral superior','Tríceps e deltoide anterior',1,'Banco a 30° sob a barra guiada|Desça até a parte de cima do peito|Empurre sem travar os cotovelos','Banco desalinhado|Quicar a barra');
+X('desenvmq','Desenvolvimento na máquina','ohp','mq','Ombros','Deltoide anterior e médio','Tríceps',1,'Costas no encosto, alças na altura dos ombros|Empurre para cima sem travar|Desça até as mãos na altura das orelhas','Arquear a lombar|Descer de uma vez');
+X('latpolia','Elevação lateral na polia','lateral','cb','Ombros','Deltoide médio','Trapézio',0,'Polia baixa, cabo passando na frente do corpo|Suba o braço pela lateral até a altura do ombro|Desça devagar','Encolher o ombro|Usar o tronco');
+X('facepull','Face pull na polia','row','cb','Ombros','Deltoide posterior','Trapézio médio e manguito',0,'Corda na polia na altura do rosto|Puxe em direção à testa abrindo as mãos|Cotovelos altos, aperte as escápulas','Cotovelos baixos|Puxar para o peito');
+X('voadorinv','Crucifixo invertido na máquina','fly','mq','Ombros','Deltoide posterior','Romboides',0,'Sentado de frente para o encosto do peck deck|Braços na altura dos ombros, cotovelos levemente dobrados|Abra até a linha do corpo e volte devagar','Encolher os ombros|Usar embalo');
+X('roscapolia','Rosca direta na polia','curl','cb','Bíceps','Bíceps braquial','Braquial',0,'Barra reta na polia baixa|Cotovelos colados ao corpo|Suba até o peito e desça sem soltar a tensão','Balançar|Cotovelos para frente');
+X('roscabayes','Rosca Bayesiana na polia','curl','cb','Bíceps','Bíceps braquial (cabeça longa)','Braquial',0,'De costas para a polia baixa, um passo à frente|Braço estendido para trás|Faça a rosca sem levar o cotovelo à frente','Cotovelo avançando|Encurtar a descida');
+X('scottmq','Rosca Scott na máquina','curl','mq','Bíceps','Bíceps braquial','Braquial',0,'Braços apoiados na almofada inclinada|Suba sem tirar os cotovelos|Desça até quase estender','Levantar os cotovelos|Descer de uma vez');
+X('tripulley','Tríceps pulley (barra)','tri','cb','Tríceps','Tríceps','—',0,'Polia alta, barra reta ou V|Cotovelos colados ao corpo|Estenda até o fim e volte até 90°','Cotovelos abrindo|Inclinar o tronco');
+X('tricorda','Tríceps corda na polia','tri','cb','Tríceps','Tríceps (cabeça lateral)','—',0,'Corda na polia alta|Cotovelos fixos ao lado do corpo|No fim, abra as pontas da corda para fora','Cotovelos subindo|Balançar');
+X('trifrpolia','Tríceps francês na polia','skull','cb','Tríceps','Tríceps (cabeça longa)','—',0,'De costas para a polia, corda atrás da cabeça|Cotovelos apontando para frente, fixos|Estenda os braços à frente e acima','Cotovelos abrindo|Arquear a lombar');
+X('mergmq','Mergulho na máquina','tri','mq','Tríceps','Tríceps','Peitoral inferior',1,'Sentado, alças ao lado do corpo|Empurre para baixo até esticar os braços|Volte até 90° sem encolher os ombros','Ombros subindo|Descer demais');
+X('abdpolia','Abdominal ajoelhado na polia','crunch','cb','Abdômen','Reto do abdômen','Oblíquos',0,'Ajoelhado, corda atrás da cabeça|Enrole o tronco levando os cotovelos aos joelhos|Quadril parado, volte devagar','Sentar nos calcanhares|Puxar com os braços');
+X('pallof','Pallof press na polia','front','cb','Abdômen','Core (anti-rotação)','Oblíquos',0,'De lado para a polia, alça junto ao peito|Estenda os braços à frente sem deixar o tronco girar|Segure 2 s e volte','Girar o tronco|Pés juntos');
+X('lenhador','Lenhador na polia (woodchop)','crunch','cb','Abdômen','Oblíquos','Core e ombros',0,'Polia alta, segure a alça com as duas mãos|Puxe na diagonal até o quadril oposto girando o tronco|Gire também o pé de trás','Usar só os braços|Movimento rápido');
 const GROUPS=['Todos',...new Set(Object.values(EX).map(x=>x.g))];
-const EQN={bb:'Barra',db:'Halteres',bar:'Barra fixa',bw:'Peso corporal'};
+const EQN={bb:'Barra',db:'Halteres',bar:'Barra fixa',bw:'Peso corporal',mq:'Máquina',cb:'Polia'};
 
 /* ---------- programas ---------- */
 const TECH={
@@ -396,7 +465,7 @@ const rir=()=>ST.prof.lvl==='ini'?'RIR 2–3':ST.prof.goal==='for'?'RIR 1–2':'
 function hist(id,cl){return ST.ses.filter(s=>s.ex.some(e=>e.id===id&&(cl===undefined||!!e.cl===cl))).sort((a,b)=>b.ts-a.ts)}
 const setsOf=(s,id,cl)=>s.ex.find(e=>e.id===id&&(cl===undefined||!!e.cl===cl)).s;
 function suggest(id,a){
- const cl=a.tech==='cl',h=hist(id,cl),inc=EX[id].eq==='bb'?2.5:2,rd=x=>Math.round(x/inc)*inc;
+ const cl=a.tech==='cl',h=hist(id,cl),inc=incOf(EX[id].eq),rd=x=>Math.round(x/inc)*inc;
  const pss=planState();if(h.length&&pss&&!pss.future&&pss.ph.k==='deload'){const pv=setsOf(h[0],id,cl),tp=Math.max(...pv.map(q=>q[0]));return {kg:rd(tp*.9),prev:pv,msg:`Semana de deload: use cerca de 90% (${fmt(rd(tp*.9))} kg) e pare longe da falha.`}}
  if(!h.length){const sl=startLoad(id,a);if(sl)return {kg:sl,prev:[],cls:'est',msg:`Sugestão inicial: ${fmt(sl)} kg${EX[id].eq==='db'?' em cada halter':''} (estimativa pelo seu peso e nível). Se passar de ${a.max} reps com folga, suba; se não chegar a ${a.min}, desça.`};return {kg:'',prev:[],msg:'Primeira vez: escolha uma carga que deixe 2–3 repetições "na reserva".'}}
  const prev=setsOf(h[0],id,cl),top=Math.max(...prev.map(s=>s[0]));const work=prev.filter(s=>s[0]===top);
@@ -412,7 +481,7 @@ function suggest(id,a){
 const perSide=kg=>kg>20?` Por lado: ${fmt((kg-20)/2,2)} kg (barra de 20 kg).`:'';
 function nextDay(pk){const s=ST.ses.filter(x=>x.prog===pk).sort((a,b)=>b.ts-a.ts)[0];return s?(s.day+1)%PR[pk].days.length:0}
 let selDay=null;
-function alts(id){const g=EX[id].g,dbo=ST.prof.eq==='db';return Object.keys(EX).filter(k=>k!==id&&EX[k].g===g&&(!dbo||EX[k].eq!=='bb'))}
+function alts(id){const g=EX[id].g,dbo=ST.prof.eq==='db',mq=hasMaq();return Object.keys(EX).filter(k=>k!==id&&EX[k].g===g&&(!dbo||EX[k].eq!=='bb')&&(mq||(EX[k].eq!=='mq'&&EX[k].eq!=='cb')))}
 function techBox(ts){return `<details class="tbox" open><summary>Como aplicar as técnicas ${ts.length>1?'deste treino':'deste treino'} (${ts.length})</summary><dl>${ts.map(t=>`<div><dt><span class="tag" style="margin:0">${TECH[t].n}</span></dt><dd>${TECH[t].d}</dd></div>`).join('')}<div><dt><span class="tag" style="margin:0;background:var(--soft);color:var(--ink)">Vel. C/E</span></dt><dd>Segundos subindo / descendo. "1 por 3" = 1 s na subida e 3 s na descida.</dd></div></dl></details>`}
 function getDay(pk,di){const D=PR[pk].days[di],k=pk+':'+di,sw=ST.prof.swaps||{},xt=((ST.prof.extra||{})[k]||[]).filter(e=>EX[e[0]]);
  const tc=ST.prof.techs||{};const ex=D.ex.map((e,i)=>{const s=sw[k+':'+i];return s&&EX[s]?[s,...e.slice(1)]:e}).concat(xt).map((e,i)=>{const t=tc[k+':'+i];if(t===undefined)return e;const c=[...e];c[5]=t==='none'?'':t;return c});return {n:D.n,ex,base:D.ex.length}}
@@ -423,7 +492,7 @@ function draft(pk,di){const key=pk+':'+di,ex=getDay(pk,di).ex;if(!DR[key])DR[key
 let IMG={},MREF=null,ASSETS=null,mq=Promise.resolve();
 const okId=v=>typeof v==='string'&&/^[A-Za-z0-9_\-\/.:]{3,160}$/.test(v);
 function media(id){const m=IMG[id];if(m&&okId(m.a))return `<div class="ph${okId(m.b)?' two':''}" role="img" aria-label="${esc(EX[id].n)}"><img src="${U(m.a)}" alt="" loading="lazy">${okId(m.b)?`<img class="b" src="${U(m.b)}" alt="" loading="lazy">`:''}</div>`;return figHTML(id)}
-const EQP={bb:'uma barra olímpica com anilhas',db:'halteres',bar:'uma barra fixa',bw:'apenas o peso do corpo'};
+const EQP={bb:'uma barra olímpica com anilhas',db:'halteres',bar:'uma barra fixa',bw:'apenas o peso do corpo',mq:'uma máquina de musculação',cb:'uma polia (cabo)'};
 function promptFor(id){const x=EX[id];
  return `Crie uma ilustração quadrada (1:1) de exercício de musculação no estilo de aplicativo de treino: renderização 3D semirrealista de um homem atlético com pele cinza-clara uniforme, cabelo curto escuro, short preto e tênis escuros, sobre fundo totalmente branco, com sombra suave no chão.
 
@@ -478,11 +547,12 @@ const LOADR={agach:.7,agachfront:.55,agachpausa:.6,zercher:.5,hackbb:.5,terra:1,
  roscaalt:.1,martelo:.11,roscaconc:.09,roscainc:.08,zottman:.08,spider:.08,roscainvh:.07,testah:.08,frances:.2,coice:.05,tate:.08,testainc:.08,
  afundo:.13,stepup:.12,passada:.12,afundorev:.13,bulgaro:.12,afundolat:.2,cossaco:.15,thruster:.12,stiffh:.22,stiffun:.25,terrah:.3,pantu:.2,pantusent:.25,pantuun:.25,fazendeiro:.4,abdpeso:.1,russo:.08};
 const LOADG={bb:{Peito:.55,Costas:.5,Ombros:.35,Pernas:.6,Posterior:.6,'Glúteos':.7,'Bíceps':.22,'Tríceps':.2,'Antebraço':.15,Panturrilha:.6},db:{Peito:.2,Costas:.22,Ombros:.1,Pernas:.12,Posterior:.2,'Glúteos':.25,'Bíceps':.09,'Tríceps':.08,'Antebraço':.07,Panturrilha:.2,'Abdômen':.08}};
-function startLoad(id,a){const x=EX[id],p=ST.prof,w=lastBw();if(!w||!x||x.g==='HIIT'||(x.eq!=='bb'&&x.eq!=='db'))return null;
+Object.assign(LOADR,{pontechao:0.25,flexorah:0.08,carregaun:0.3,pranchaarr:0.1,scott:0.2,waiter:0.09,ytw:0.02,cubanpress:0.04,svend:0.06,seal:0.2,legpress:1.4,hackmq:0.7,smith:0.5,extensora:0.3,flexdeit:0.25,flexsent:0.25,abdutora:0.4,adutora:0.4,gluteomq:0.1,pantmq:0.7,pantleg:1,pantsent:0.5,puxada:0.5,puxadasup:0.5,puxadatri:0.5,remsent:0.5,remmaq:0.5,pulldown:0.2,graviton:0,supmaq:0.5,voador:0.3,crossover:0.12,crossbaixo:0.08,supsmith:0.45,desenvmq:0.35,latpolia:0.05,facepull:0.2,voadorinv:0.2,roscapolia:0.2,roscabayes:0.07,scottmq:0.2,tripulley:0.25,tricorda:0.2,trifrpolia:0.15,mergmq:0.6,abdpolia:0.4,pallof:0.1,lenhador:0.12});
+function startLoad(id,a){const x=EX[id],p=ST.prof,w=lastBw();if(!w||!x||x.g==='HIIT'||x.g==='Mobilidade'||!isLoad(x.eq))return null;
  let r=LOADR[id];if(r==null)r=(LOADG[x.eq]||{})[x.g];if(!r)return null;
  const lv=p.lvl0||p.lvl;r*={zero:.5,ini:.6,int:.85,ava:1}[lv]||.6;if(p.sex==='f')r*=['Pernas','Posterior','Glúteos','Panturrilha'].includes(x.g)?.75:.6;if(+p.age>=50)r*=.85;
  if(a&&a.max>=12)r*=.85;else if(a&&a.max<=6)r*=1.1;
- const inc=x.eq==='bb'?2.5:2,min=x.eq==='bb'?(x.comp?20:10):2;return Math.max(min,Math.round(w*r/inc)*inc)}
+ const inc=incOf(x.eq),min=x.eq==='bb'?(x.comp?20:10):x.eq==='mq'?5:x.eq==='cb'?2.5:2;return Math.max(min,Math.round(w*r/inc)*inc)}
 
 
 /* ---------- guiado: avulso e cardio ---------- */
@@ -536,11 +606,11 @@ function say(t){if(ST.prof.voz===false||!t)return;try{const S=window.speechSynth
  const v=S.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang))||S.getVoices().find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;S.cancel();MU.ut=u;muDuck(15000);u.onend=u.onerror=()=>{if(MU.ut===u)muDuck(450)};S.speak(u)}catch(e){}}
 const vozBtn=d=>`<button class="gpvoz" data-${d}="voz" aria-label="${ST.prof.voz===false?'Ligar voz':'Desligar voz'}">${ST.prof.voz===false?'🔇':'🔊'}</button>`;
 function gpPairs(A){const p={};for(let k=0;k<A.length;k++){if(A[k].tech==='ss'&&A[k+1]&&A[k+1].tech==='ss'){p[k]=k+1;p[k+1]=k;k++}}return p}
-function gpWkg(p,W,eq){if(eq==='bb')return p===0?20:Math.max(20,Math.round(W*p/2.5)*2.5);return Math.max(2,Math.round(W*p/2)*2)}
+function gpWkg(p,W,eq){if(eq==='bb')return p===0?20:Math.max(20,Math.round(W*p/2.5)*2.5);const ic=incOf(eq);return Math.max(ic,Math.round(W*p/ic)*ic)}
 function gpWU(i){const {dr,A}=gpCtx();dr.wu=dr.wu||{};if(dr.wu[i]!==undefined)return dr.wu[i];const a=A[i],x=EX[a.id];
- if(!x.comp||(x.eq!=='bb'&&x.eq!=='db')||A.slice(0,i).some(b=>EX[b.id].g===x.g&&EX[b.id].comp)){dr.wu[i]=[];return []}
+ if(!x.comp||!isLoad(x.eq)||A.slice(0,i).some(b=>EX[b.id].g===x.g&&EX[b.id].comp)){dr.wu[i]=[];return []}
  const W=+gpSetVal(dr.x[i][0],a,x,suggest(a.id,a),0).kg||0;if(!W)return [];
- let L=[];if(x.eq==='bb'){if(W>=50){L=[{p:0,r:10},{p:.5,r:5},{p:.7,r:3}];if(W>=80)L.push({p:.85,r:1})}else if(W>=30)L=[{p:0,r:10},{p:.6,r:5}]}else if(W>=14)L=[{p:.5,r:8},{p:.75,r:4}];
+ let L=[];if(x.eq==='mq'||x.eq==='cb'){if(W>=20)L=[{p:.5,r:10},{p:.75,r:4}]}else if(x.eq==='bb'){if(W>=50){L=[{p:0,r:10},{p:.5,r:5},{p:.7,r:3}];if(W>=80)L.push({p:.85,r:1})}else if(W>=30)L=[{p:0,r:10},{p:.6,r:5}]}else if(W>=14)L=[{p:.5,r:8},{p:.75,r:4}];
  dr.wu[i]=L.map(q=>Object.assign(q,{d:0}));saveDrafts();return dr.wu[i]}
 function plateTxt(kg,eq){kg=+kg||0;if(eq==='db')return `Cada halter: ${fmt(kg)} kg · total nas mãos: ${fmt(kg*2)} kg`;if(eq!=='bb')return '';
  if(kg<=20)return 'Só a barra (20 kg).';let per=(kg-20)/2,out=[];for(const p of [25,20,15,10,5,2.5,1.25]){while(per>=p-1e-9){out.push(p);per-=p}}
@@ -563,7 +633,7 @@ function wkStreak(){const m=wkMeta(),cw=weekStart(today());const ws=[...new Set(
  let cur=0,w=prevW(cw);while(ok(w)){cur++;w=prevW(w)}if(ok(cw))cur++;
  let best=0,run=0,last=null;for(const x of ws){if(ok(x)){run=last&&prevW(x)===last?run+1:1;last=x;best=Math.max(best,run)}else{run=0;last=null}}
  return {cur,best:Math.max(best,cur),m,n:wkCount(cw)}}
-function wkGroups(){const {cnt}=avSets(7);const gs=GROUPS.slice(1).filter(g=>g!=='HIIT'&&g!=='Antebraço');return gs.map(g=>({g,v:Math.round(cnt[g]||0)}))}
+function wkGroups(){const {cnt}=avSets(7);const gs=GROUPS.slice(1).filter(g=>g!=='HIIT'&&g!=='Antebraço'&&g!=='Mobilidade');return gs.map(g=>({g,v:Math.round(cnt[g]||0)}))}
 function weekStrip(){if(!ST.ses.length)return '';const k=wkStreak(),low=wkGroups().filter(x=>x.v<10).sort((a,b)=>a.v-b.v).slice(0,3);
  const dots=Array.from({length:k.m},(_,i)=>`<i class="${i<k.n?'on':''}"></i>`).join('');
  return `<a class="wkstrip" href="#evolucao"><div><p class="kick" style="margin:0">Sua semana</p><p class="wm"><span class="wkdots">${dots}</span> ${k.n}/${k.m} treinos${k.cur?` · 🔥 ${k.cur} ${k.cur>1?'semanas seguidas':'semana'}`:''}</p>${low.length?`<p class="small" style="margin:2px 0 0">Abaixo de 10 séries: ${low.map(x=>`${x.g} (${x.v})`).join(', ')}</p>`:'<p class="small" style="margin:2px 0 0">Todos os grupos na faixa ideal. 💪</p>'}</div><span class="wkgo">›</span></a>`}
@@ -809,9 +879,27 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.dataset.sge!==undefined){SG.en=t.dataset.sge;SG.alt=0;$('#mbody').innerHTML=sgHTML();return}
  if(t.dataset.sgalt!==undefined){SG.alt++;$('#mbody').innerHTML=sgHTML();return}
  if(t.dataset.sguse!==undefined)sgUse(+t.dataset.sguse,!!t.dataset.sggo)},true);
+
+/* ---------- equipamento: máquinas e polias ---------- */
+const hasMaq=()=>ST.prof.maq==null?ST.prof.eq!=='db':String(ST.prof.maq)==='1';
+const incOf=eq=>eq==='bb'?2.5:eq==='db'?2:eq==='mq'?5:eq==='cb'?2.5:2;
+const isLoad=eq=>eq==='bb'||eq==='db'||eq==='mq'||eq==='cb';
+/* ---------- tela Hoje enxuta ---------- */
+window.FLH=window.FLH||{};
+function leanList(A,dr){const pr=gpPairs(A);return `<section class="lnlist" aria-label="Exercícios de hoje">${A.map((a,i)=>{const x=EX[a.id],sets=dr.x[i],done=sets.length&&sets.every(q=>q.d),sk=gpSk(dr,i),sg=suggest(a.id,a),kg=sets[0]&&sets[0].kg!==''?sets[0].kg:sg.kg;
+  const nd=sets.filter(q=>q.d).length;return `<button class="lrow${done?' ok':''}${sk?' skipd':''}" data-lex="${i}"><span class="ln">${done?'✓':i+1}</span><span class="lt"><b>${esc(x.n)}</b><small>${sets.length}×${a.min===a.max?a.min:a.min+'–'+a.max}${pr[i]!==undefined?' · bi-set':a.tech?' · '+TECH[a.tech].n:''}${sk?' · fora de hoje':nd&&!done?` · ${nd}/${sets.length} feitas`:''}</small></span><span class="lk">${isLoad(x.eq)&&kg?fmt(kg)+' kg':''}</span></button>`}).join('')}</section>`}
+function leanMore(dr,tops,used,A){return `<details class="lmore" id="lmore"${FLH.more?' open':''} ontoggle="FLH.more=this.open"><summary>⋯ Mais opções</summary>
+ <div class="row lmbtn"><button class="sec" id="wl" aria-pressed="${!!WL}">${WL?'Tela acesa ✓':'Manter tela acesa'}</button>${plOk()?`<a class="sec lnkb" href="${esc(ST.prof.pl)}" target="_blank" rel="noopener">♪ Minha playlist</a>`:`<a class="sec lnkb" href="#musica">♪ Música</a>`}<button class="sec" id="reset">Recomeçar o dia</button></div>
+ ${tops.slice(1).join('')}${missionsCard()}${weekStrip()}<p class="tiph"><b>Dica do dia:</b> ${tipToday()[1]}</p>${prePanel(dr)}${used.length?techBox(used,A):''}${cardioCard(dr)}${posPanel(dr)}
+ <p class="small"><button class="mini" data-lclassic>Voltar para a tela completa</button></p></details>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lex],[data-ltl],[data-lclassic],[data-llean]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.lex!==undefined){FLH.man=true;const d=document.getElementById('manual');if(d)d.open=true;const el=document.getElementById('ex-'+t.dataset.lex);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}return}
+ if(t.dataset.ltl!==undefined){FLH.tl=!FLH.tl;const r=document.getElementById('ltl');if(r)r.hidden=!FLH.tl;t.setAttribute('aria-expanded',FLH.tl);return}
+ if(t.dataset.lclassic!==undefined){ST.prof.lean=false;saveProf();route(true);return}
+ if(t.dataset.llean!==undefined){ST.prof.lean=true;saveProf();route(true);scrollTo(0,0)}},true);
 /* ---------- modo treino guiado ---------- */
 let GP=null;
-function gpStep(eq){return eq==='bb'?2.5:eq==='db'?2:1}
+function gpStep(eq){return isLoad(eq)?incOf(eq):1}
 function gpOpen(o){if(HG)return;try{if(MU.auto&&MU.list.length&&!muOn())muPlay()}catch(e){}o=o||{pk:ST.prof.prog,di:selDay};GP={src:o};const {D,dr}=gpCtx();const A=D.ex.map(adapt);
  let i=dr.x.findIndex((s,k)=>!gpSk(dr,k)&&!s.every(q=>q.d));if(i<0)i=A.length;
  Object.assign(GP,{i,ph:i<A.length?'prep':'end',end:0,tot:0,id:0,pause:0,left:0});
@@ -914,10 +1002,17 @@ function vHoje(){
  <div class="chips" role="group" aria-label="Escolher o treino do dia">${P.days.map((d,i)=>`<button class="chip" data-day="${i}" aria-pressed="${i===selDay}">${esc(d.n)}</button>`).join('')}</div>
  <button class="sec sgbtn" data-sgopen>✨ Sugerir o treino de hoje</button>
  <div class="tlrow" role="group" aria-label="Tempo disponível hoje"><span>⏱ Tempo hoje:</span>${[0,30,45,60,75].map(m=>`<button class="chip" data-tl="${m}" aria-pressed="${(dr.tl||0)===m}">${m?m+' min':'Completo'}</button>`).join('')}</div>
- <button class="pri" id="gpgo">▶ Começar treino guiado</button><div class="row"><button class="pri" id="finish">Concluir e salvar treino</button><button class="sec" id="reset">Recomeçar</button><button class="sec" id="wl" aria-pressed="${!!WL}">${WL?'Tela acesa ✓':'Manter tela acesa'}</button>${plOk()?`<a class="sec lnkb" href="${esc(ST.prof.pl)}" target="_blank" rel="noopener">♪ Minha playlist</a>`:`<a class="sec lnkb" href="#musica">♪ Música</a>`}<button class="sec" data-mus>🎵 Tocar no app</button></div>
+ <button class="pri" id="gpgo">▶ Começar treino guiado</button><div class="row"><button class="pri" id="finish">Concluir e salvar treino</button><button class="sec" id="reset">Recomeçar</button><button class="sec" id="wl" aria-pressed="${!!WL}">${WL?'Tela acesa ✓':'Manter tela acesa'}</button>${plOk()?`<a class="sec lnkb" href="${esc(ST.prof.pl)}" target="_blank" rel="noopener">♪ Minha playlist</a>`:`<a class="sec lnkb" href="#musica">♪ Música</a>`}<button class="sec" data-mus>🎵 Tocar no app</button><button class="sec" data-llean>Tela enxuta</button></div>
  <p class="tiph"><b>Dica do dia:</b> ${tipToday()[1]}</p></div>
  <div class="hfig">${media(A[ci].id)}<p class="cap"><span>${cur<0?'Tudo feito!':'Agora: '+esc(EX[A[ci].id].n)}</span><small>${IMG[A[ci].id]?'Toque no exercício para ver dicas':'Silhueta clara = posição final'}</small></p></div></section>`;
- h+=todayList(A,dr)+prePanel(dr);if(used.length)h+=techBox(used,A);
+ const LEAN=ST.prof.lean!==false,tops=[bkWarn(),whereStrip()].filter(Boolean);
+ if(LEAN){h=(tops[0]?`<div class="lnote">${tops[0]}</div>`:'')+`<section class="hero lean"><p class="kick">${hello}${esc(P.n)}</p><h1>${esc(D.n)}</h1><p class="lead">${nex} exercícios · ${nsets} séries · ~${mins} min</p>
+ ${P.days.length>1?`<div class="chips" role="group" aria-label="Escolher o treino do dia">${P.days.map((d,i)=>`<button class="chip" data-day="${i}" aria-pressed="${i===selDay}">${esc(d.n)}</button>`).join('')}</div>`:''}
+ <button class="pri big" id="gpgo">▶ ${cur>0||dr.x.some(x=>x.some(q=>q.d))?'Continuar':'Começar'} treino guiado</button>
+ <div class="icorow"><button data-sgopen><span>✨</span>Sugerir</button><button data-ltl aria-expanded="${!!FLH.tl}"><span>⏱</span>${dr.tl?dr.tl+' min':'Tempo'}</button><button data-mus class="${muOn()?'muon':''}"><span>🎵</span>Música</button><button onclick="const d=document.getElementById('lmore');if(d){d.open=true;FLH.more=true;d.scrollIntoView({behavior:'smooth'})}"><span>⋯</span>Mais</button></div>
+ <div class="tlrow lean" id="ltl"${FLH.tl?'':' hidden'} role="group" aria-label="Tempo disponível hoje">${[0,30,45,60,75].map(m=>`<button class="chip" data-tl="${m}" aria-pressed="${(dr.tl||0)===m}">${m?m+' min':'Completo'}</button>`).join('')}</div></section>`
+  +leanList(A,dr)+`<details class="manual" id="manual"${FLH.man?' open':''} ontoggle="FLH.man=this.open"><summary>✍ Registrar as séries sem o modo guiado</summary><div class="row" style="margin:4px 0 10px"><button class="pri" id="finish">Concluir e salvar treino</button></div>`}
+ else{h+=todayList(A,dr)+prePanel(dr);if(used.length)h+=techBox(used,A)}
  A.forEach((a,i)=>{const x=EX[a.id],sg=suggest(a.id,a),sets=dr.x[i],done=sets.every(s=>s.d);
   const warm=x.comp&&i<2&&sg.kg?`<p class="warm">Aquecimento: ${x.eq==='bb'?'barra vazia × 10, ':''}${fmt(Math.round(sg.kg*.5))} kg × 5, ${fmt(Math.round(sg.kg*.75))} kg × 3. Não conta como série.</p>`:'';
   h+=`<article class="ex${done?' fin':''}${gpSk(dr,i)?' skipd':''}" id="ex-${i}" data-i="${i}"><div class="exh"><button class="thumb" data-show="${a.id}" aria-label="Ver como fazer ${esc(x.n)}">${media(a.id)}</button><div>
@@ -929,7 +1024,7 @@ function vHoje(){
   <td><div class="stp"><button class="sb" data-step="${i}:${j}:r:-1" aria-label="Menos repetições">−</button><input inputmode="numeric" aria-label="Repetições série ${j+1}" data-i="${i}" data-j="${j}" data-k="r" value="${esc(s.r)}" placeholder="${a.min===a.max?a.min:a.min+'–'+a.max}"><button class="sb" data-step="${i}:${j}:r:1" aria-label="Mais repetições">+</button></div></td>
   <td><button class="chk" data-i="${i}" data-j="${j}" aria-pressed="${!!s.d}" aria-label="Marcar série ${j+1} como feita">✓</button></td></tr>`}).join('')}
   </tbody></table><div class="row" style="margin-top:4px"><button class="mini" data-add="${i}">+ Adicionar série</button><button class="mini" data-fill="${i}">Preencher todas como a 1ª série</button></div></article>`});
- h+=cardioCard(dr)+posPanel(dr);
+ if(LEAN)h+='</details>'+leanMore(dr,tops,used,A);else h+=cardioCard(dr)+posPanel(dr);
  h+=`<div class="addx"><label for="addx"><b>Adicionar exercício a este treino</b></label><select id="addx"><option value="">Escolha…</option>${GROUPS.slice(1).map(g=>`<optgroup label="${g}">${Object.entries(EX).filter(([,x])=>x.g===g).map(([k,x])=>`<option value="${k}">${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>`;
  return h;
 }
@@ -949,10 +1044,10 @@ function vExercicios(){const top=`<div class="chips" style="margin:-4px 0 18px">
  if(exV==='best')return `<h1 class="sh">Exercícios</h1><p class="sub">Os melhores exercícios para cada músculo e região, em ordem de prioridade, com o motivo de cada um. Toque na imagem para ver a execução ou adicione direto ao treino de hoje.</p>`+top+vBest();
  const list=Object.entries(EX).filter(([id,x])=>(fG==='Todos'||x.g===fG)&&(fE==='all'||(fE==='noimg'?!IMG[id]:x.eq===fE)));
  const tot=Object.keys(EX).length,com=Object.keys(EX).filter(k=>IMG[k]&&okId(IMG[k].a)).length;
- return `<h1 class="sh">Exercícios</h1>${top}<p class="sub">${tot} exercícios com barra, halteres e barra fixa. Toque em um deles para ver a execução, as dicas de técnica e os erros comuns.</p>
+ return `<h1 class="sh">Exercícios</h1>${top}<p class="sub">${tot} exercícios com barra, halteres, peso do corpo, máquinas e polias. Toque em um deles para ver a execução, as dicas de técnica e os erros comuns.</p>
  
  <div class="chips" style="margin-bottom:10px">${GROUPS.map(g=>`<button class="chip" data-g="${g}" aria-pressed="${g===fG}">${g}</button>`).join('')}</div>
- <div class="chips" style="margin-bottom:18px">${[['all','Tudo'],['bb','Barra'],['db','Halteres'],['bar','Barra fixa'],['bw','Peso corporal'],['noimg','Sem imagem']].map(([k,n])=>`<button class="chip" data-eqf="${k}" aria-pressed="${k===fE}">${n}</button>`).join('')}</div>
+ <div class="chips" style="margin-bottom:18px">${[['all','Tudo'],['bb','Barra'],['db','Halteres'],['bar','Barra fixa'],['bw','Peso corporal'],['mq','Máquina'],['cb','Polia'],['noimg','Sem imagem']].map(([k,n])=>`<button class="chip" data-eqf="${k}" aria-pressed="${k===fE}">${n}</button>`).join('')}</div>
  <div class="grid">${list.map(([id,x])=>`<button class="card" data-show="${id}">${media(id)}<h3>${esc(x.n)}</h3><p class="small">${x.g} · ${EQN[x.eq]} · código <b>${id}</b></p></button>`).join('')}</div>`;
 }
 function weekStart(s){const d=pdate(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
@@ -1015,7 +1110,7 @@ function vPerfil(){const p=ST.prof,rec=recommend(p);const sel=(k,o)=>`<select da
  <label>Objetivo${sel('goal',[['hip','Hipertrofia (massa muscular)'],['for','Força'],['def','Definição (perder gordura mantendo força)'],['res','Resistência e condicionamento']])}</label>
  <label>Nível${sel('lvl',[['ini','Iniciante (até 1 ano)'],['int','Intermediário (1–3 anos)'],['ava','Avançado (3+ anos)']])}</label>
  <label>Dias por semana${sel('days',[[2,'2 dias'],[3,'3 dias'],[4,'4 dias'],[5,'5 dias'],[6,'6 dias']])}</label>
- <label>Equipamento${sel('eq',[['bb','Barra e halteres'],['db','Só halteres']])}</label>
+ <label>Equipamento${sel('eq',[['bb','Barra e halteres'],['db','Só halteres']])}</label><label>Máquinas e polias${sel('maq',[['1','Tenho na academia'],['0','Não tenho']])}</label>
  <label>Sexo${sel('sex',[['','—'],['m','Masculino'],['f','Feminino']])}</label><label>Idade<input data-pf="age" inputmode="numeric" value="${esc(p.age||'')}"></label><label>Altura (cm)<input data-pf="h" inputmode="numeric" value="${esc(p.h||'')}"></label>
  <label>Link da sua playlist<input data-pf="pl" value="${esc(p.pl||'')}" placeholder="https://open.spotify.com/…" inputmode="url"></label></div>
  <p style="margin:16px 0 0">Programa recomendado: <b>${esc(PR[rec].n)}</b>${rec===p.prog?' (já é o seu)':` <button class="pri" data-prog="${rec}" style="margin-left:8px">Trocar para ele</button>`}</p></section>
@@ -1921,7 +2016,7 @@ V.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='cps'){selCardio=t.value;route(true);return}
  if(t.dataset.tech!==undefined&&t.value){ST.prof.techs=Object.assign({},ST.prof.techs,{[ST.prof.prog+':'+selDay+':'+t.dataset.tech]:t.value});saveProf();route(true);toast('Técnica alterada.');return}
  if(t.id==='addx'&&t.value){const pk=ST.prof.prog,k=pk+':'+selDay;const xt=[...(((ST.prof.extra||{})[k])||[]),[t.value,3,8,12,60,'f','1/1']];ST.prof.extra=Object.assign({},ST.prof.extra,{[k]:xt});saveProf();route(true);toast('Exercício adicionado ao treino.');return}
- if(t.dataset.pf){const k=t.dataset.pf;if(k==='pl'&&t.value&&!/^https:\/\/\S+$/.test(t.value.trim())){toast('Cole um link que comece com https://');return}ST.prof[k]=k==='days'?+t.value:t.value.trim();if(k==='age'||k==='h'){const n=parseInt(t.value,10);ST.prof[k]=n>0?n:'';saveProf();return}if(k==='sex'){ST.prof.sex=t.value;saveProf();return}if(k==='kcal'||k==='ptn'){const n=parseInt(t.value,10);ST.prof[k]=n>0?n:'';saveProf();route(true);return}const soft=k==='name'||k==='pl';if(!soft){DR={};saveDrafts()}saveProf();if(!soft)route(true);else if(k==='pl')toast('Playlist salva.')}
+ if(t.dataset.pf){const k=t.dataset.pf;if(k==='pl'&&t.value&&!/^https:\/\/\S+$/.test(t.value.trim())){toast('Cole um link que comece com https://');return}ST.prof[k]=k==='days'?+t.value:t.value.trim();if(k==='age'||k==='h'){const n=parseInt(t.value,10);ST.prof[k]=n>0?n:'';saveProf();return}if(k==='sex'){ST.prof.sex=t.value;saveProf();return}if(k==='kcal'||k==='ptn'){const n=parseInt(t.value,10);ST.prof[k]=n>0?n:'';saveProf();route(true);return}const soft=k==='name'||k==='pl'||k==='maq';if(!soft){DR={};saveDrafts()}saveProf();if(!soft)route(true);else if(k==='pl')toast('Playlist salva.')}
  if(t.id==='chsel'){chEx=t.value;drawChart()}
 });
 V.addEventListener('submit',e=>{if(e.target.id==='chf'){e.preventDefault();const v=$('#chi').value;chatSend(v);return}
@@ -1973,7 +2068,7 @@ V.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.hk){const [k,v]=t.dataset.hk.split(':');setHab(pDay||today(),{[k]:+v});route(true);return}
  if(t.dataset.rvapply!==undefined){const rv=review();if(rv&&rv.act){if(rv.act.passos&&meta()&&(rv.a.passos||0)>=meta().passos*.9&&rv.act.kadj<0&&meta().passos<10000){ST.prof.meta=Object.assign({},meta(),{passos:meta().passos+2000});toast('Ajuste aplicado: meta de passos +2.000.')}else{ST.prof.kadj=(+ST.prof.kadj||0)+rv.act.kadj;toast('Ajuste aplicado: '+(rv.act.kadj>0?'+':'')+rv.act.kadj+' kcal por dia.')}ST.prof.reviews=[...(ST.prof.reviews||[]),{d:today(),r:rv.rate===undefined?null:Math.round(rv.rate*100)/100,a:rv.act.t}].slice(-52);saveProf();route(true)}return}
  if(t.dataset.rvreset!==undefined){ST.prof.kadj=0;saveProf();route(true);toast('Ajustes zerados.');return}
- if(t.dataset.step){const [i,j,k,d]=t.dataset.step.split(':');const dr=draft(ST.prof.prog,selDay),s2=dr.x[+i][+j];const a=adapt(getDay(ST.prof.prog,selDay).ex[+i]);const inc=k==='kg'?(EX[a.id].eq==='bb'?2.5:EX[a.id].eq==='db'?1:2.5):1;
+ if(t.dataset.step){const [i,j,k,d]=t.dataset.step.split(':');const dr=draft(ST.prof.prog,selDay),s2=dr.x[+i][+j];const a=adapt(getDay(ST.prof.prog,selDay).ex[+i]);const inc=k==='kg'?(EX[a.id].eq==='db'?1:incOf(EX[a.id].eq)):1;
   const emp=s2[k]===''||s2[k]===undefined;let v=emp?(k==='kg'?(+suggest(a.id,a).kg||0):(+a.min||0)):+s2[k];if(emp&&k==='kg'&&!v&&EX[a.id].eq==='bb')v=20;else v=Math.max(0,Math.round((v+(+d)*inc)*100)/100);s2[k]=v;saveDrafts();t.parentNode.querySelector('input').value=v;return}
  if(t.dataset.cpv){const [i,j]=t.dataset.cpv.split(':').map(Number);const dr=draft(ST.prof.prog,selDay);const a=adapt(getDay(ST.prof.prog,selDay).ex[i]);const pv=suggest(a.id,a).prev[j];if(pv){const s2=dr.x[i][j];s2.kg=pv[0];s2.r=pv[1];saveDrafts();const tr=t.closest('tr');tr.querySelector('[data-k="kg"]').value=pv[0];tr.querySelector('[data-k="r"]').value=pv[1]}return}
  if(t.dataset.fill!==undefined){const i=+t.dataset.fill,dr=draft(ST.prof.prog,selDay),f=dr.x[i][0];if(f.kg===''){toast('Preencha a 1ª série primeiro.');return}dr.x[i].forEach((q,j)=>{if(j&&!q.d){q.kg=f.kg;if(f.r!=='')q.r=f.r}});saveDrafts();route(true);return}
