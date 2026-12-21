@@ -538,3 +538,8 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px rgba(255,90,31,.35)
 .achnew{display:grid;gap:8px;margin:0 0 12px}.achnew>div{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#ff5a1f,#c23d0c);color:#fff;border-radius:14px;padding:10px 14px}
 .achnew .aic{font-size:34px}.achnew small{display:block;opacity:.9;font-weight:700;color:#fff!important}.achnew b{display:block;font-size:18px}.achnew .small{color:#fff;opacity:.9}
 .shimg{width:100%;max-width:420px;display:block;margin:10px auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+
+/* grupo 3 */
+.sug.stall{border-left-color:#e0a100!important;background:rgba(224,161,0,.10)!important}
+.stallp .stl{display:grid;gap:2px;padding:10px 0;border-top:1px solid #2a2d33}.stallp .stl small{color:#9aa0a6}
+.stallbtn{margin:6px 0 4px}

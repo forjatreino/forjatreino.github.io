@@ -404,6 +404,7 @@ function suggest(id,a){
  const le=h[0].ex.find(e=>e.id===id&&(cl===undefined||!!e.cl===cl))||{},rv=(le.rir||[]).filter(v=>v!=null);
  if(rv.length&&work.length>=a.sets&&work.every(s=>s[1]>=a.min)&&rv.every(v=>v>=3))return {kg:top+inc,prev,cls:'up',msg:`↑ Suba ${fmt(inc)} kg: sobraram 3 ou mais repetições em todas as séries com ${fmt(top)} kg.`};
  if(rv.length&&rv.every(v=>v===0)&&!work.every(s=>s[1]>=a.max))return {kg:top,prev,msg:`= Mantenha ${fmt(top)} kg: você foi até a falha. Busque +1 rep por série até ${a.max}, sem forçar a técnica.`};
+ if(!(h.length>1&&miss(h[0])&&miss(h[1]))&&!work.every(s=>s[1]>=a.max)){const si=stallInfo(id,cl);if(si){const back=rd(top*.9),alt=a.max<=8?'10–12':'6–8';return {kg:top,prev,cls:'stall',stall:{n:si.n,back},msg:`⚠ Parado há ${si.n} treinos sem bater o recorde. Saídas: recuar para ${fmt(back)} kg e reconstruir, trocar a faixa para ${alt} reps por 3–4 semanas, ou substituir por uma variação.`}}}
  if(h.length>1&&miss(h[0])&&miss(h[1]))return {kg:rd(top*.9),prev,cls:'down',msg:`↓ Recue 10% (${fmt(rd(top*.9))} kg): duas sessões abaixo de ${a.min} reps. Reconstrua com técnica limpa.`};
  return {kg:top,prev,msg:`= Mantenha ${fmt(top)} kg e busque +1 rep por série até ${a.max}.`};
 }
@@ -636,6 +637,28 @@ async function shareGo(){if(!SHB)return;const f=new File([SHB.b],SHB.name,{type:
  const u=URL.createObjectURL(SHB.b),a=document.createElement('a');a.href=u;a.download=SHB.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Imagem salva.')}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-share],[data-sharego]');if(!t)return;e.preventDefault();e.stopPropagation();
  if(t.dataset.share)shareOpen(t.dataset.share);else shareGo()},true);
+
+/* ---------- estagnação e planilha ---------- */
+function stallInfo(id,cl){const h=hist(id,cl).slice().reverse();if(h.length<4)return null;
+ const v=h.map(s=>{const e=s.ex.find(x=>x.id===id&&(cl===undefined||!!x.cl===cl));return e?Math.max(...e.s.map(q=>e1(q[0],q[1]))):0});
+ let pk=0;v.forEach((x,i)=>{if(x>v[pk]*1.005)pk=i});const n=v.length-1-pk;return n>=3?{n,peak:v[pk],date:h[pk].date}:null}
+function stallList(){const B=bests();return Object.keys(B).map(id=>({id,s:stallInfo(id,false)})).filter(x=>x.s&&EX[x.id]).sort((a,b)=>b.s.n-a.s.n)}
+function stallPanel(){const L=stallList();if(!L.length)return '';
+ return `<section class="panel stallp"><h2>⚠️ Exercícios estagnados</h2><p class="small">Sem bater o recorde de força estimada há 3 treinos ou mais. Escolha uma saída: recuar ~10% e reconstruir, mudar a faixa de repetições por 3–4 semanas, ou trocar por uma variação do mesmo músculo.</p>
+ ${L.map(x=>`<div class="stl"><b>${esc(EX[x.id].n)}</b><span>${x.s.n} treinos parado · recorde ${fmt(x.s.peak,1)} kg (1RM est.) em ${pdate(x.s.date).toLocaleDateString('pt-BR')}</span><small>Variações: ${alts(x.id).slice(0,3).map(k=>esc(EX[k].n)).join(', ')||'—'}</small></div>`).join('')}</section>`}
+function dlBlob(blob,name){return (async()=>{try{if(typeof claude!=='undefined'&&claude.use){const dl=await claude.use('downloads');await dl.save({filename:name,data:blob});toast('Arquivo salvo: '+name);return}}catch(e){if(e&&e.code==='declined')return}
+ const f=new File([blob],name,{type:blob.type});try{if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Arquivo salvo: '+name)})()}
+function exportCSV(){if(!ST.ses.length){toast('Ainda não há treinos para exportar.');return}
+ const n=x=>x==null||x===''?'':String(Math.round(x*100)/100).replace('.',','),q=t=>'"'+String(t==null?'':t).replace(/"/g,'""')+'"';
+ const L=[['Data','Treino','Programa','Exercício','Grupo','Série','Carga (kg)','Repetições','Sobrou (RIR)','1RM estimado (kg)','Volume (kg)','Duração do treino (min)','Cardio (min)'].map(q).join(';')];
+ for(const s of [...ST.ses].sort((a,b)=>a.ts-b.ts)){const d=pdate(s.date).toLocaleDateString('pt-BR'),pn=PR[s.prog]?PR[s.prog].n:(s.prog==='cardio'?'Cardio':s.prog==='avulso'?'Avulso':'');
+  if(s.ex.length)for(const e of s.ex)e.s.forEach((qq,k)=>{const r=e.rir?e.rir[k]:null;L.push([q(d),q(s.dn),q(pn),q(EX[e.id]?EX[e.id].n:e.id),q(EX[e.id]?EX[e.id].g:''),k+1,n(qq[0]),qq[1],r==null?'':(r>=3?'3+':r),n(e1(qq[0],qq[1])),n(qq[0]*qq[1]),s.min||'',''].join(';'))});
+  if(s.cardio)L.push([q(d),q(s.dn),q(pn),q(CARD[s.cardio.p]?CARD[s.cardio.p].n:(String(s.cardio.p).startsWith('hw_')&&HW[s.cardio.p.slice(3)]?HW[s.cardio.p.slice(3)].n:'Cardio')),q('Cardio'),'','','','','','','',s.cardio.min].join(';'))}
+ dlBlob(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),'forja-historico-'+today()+'.csv')}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-csv],[data-stall]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.csv!==undefined){exportCSV();return}
+ const i=+t.dataset.stall,dr=draft(ST.prof.prog,selDay),a=adapt(getDay(ST.prof.prog,selDay).ex[i]),sg=suggest(a.id,a);if(sg.stall){dr.x[i].forEach(q=>{if(!q.d)q.kg=sg.stall.back});saveDrafts();route(true);toast('Carga recuada para '+fmt(sg.stall.back)+' kg.')}},true);
 /* ---------- modo treino guiado ---------- */
 let GP=null;
 function gpStep(eq){return eq==='bb'?2.5:eq==='db'?2:1}
@@ -687,7 +710,7 @@ function gpRender(){const el=document.getElementById('gp');if(!el||!GP)return;co
  <div class="gpm">${media(a.id)}</div>
  <p class="gpmeta">${a.sets} × ${rng} reps · descanso ${a.rest<60?a.rest+' s':mmss(a.rest)} · Vel. C/E ${cadTxt(a.cad)}${a.tech&&pp===undefined?` · <span class="tag">${TECH[a.tech].n}</span>`:''}${pp!==undefined?` · <span class="tag bs">Bi-set ${pp>GP.i?'1/2':'2/2'} com ${esc(EX[A[pp].id].n)}</span>`:''}</p>
  <div class="gplist">${wuRows}${rows}<button class="mini" data-g="addset">+ Adicionar série</button>${plH}${x.eq==='bb'||x.eq==='db'?'<span class="gprq">Toque na carga para ver as anilhas.</span>':''}</div>
- ${a.tech?`<p class="how"><b>${TECH[a.tech].n}:</b> ${TECH[a.tech].d}</p>`:''}<p class="sug ${sg.cls||''}">${esc(sg.msg)}</p>
+ ${a.tech?`<p class="how"><b>${TECH[a.tech].n}:</b> ${TECH[a.tech].d}</p>`:''}<p class="sug ${sg.cls||''}">${esc(sg.msg)}</p>${sg.stall&&!sets.some(q=>q.d)?`<button class="sec stallbtn" data-g="stall">Recuar para ${fmt(sg.stall.back)} kg hoje</button>`:''}
  <div class="gptools"><select data-gsw aria-label="Substituir exercício"><option value="">⇄ Substituir</option>${alts(a.id).map(k=>`<option value="${k}">${esc(EX[k].n)}</option>`).join('')}</select>
  <select data-gtc aria-label="Técnica"><option value="">Técnica: ${a.tech?TECH[a.tech].n:'nenhuma'}</option><option value="none">Sem técnica</option>${Object.entries(TECH).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</select>
  <button class="sec" data-g="note">+ Nota</button></div>${note?`<p class="gpnote">📝 ${esc(note)}</p>`:''}</div>
@@ -698,6 +721,7 @@ function gpGo(i){clearInterval(GP.id);GP.next=null;GP.i=i;const {dr,A}=gpCtx();i
 function gpClick(e){if(HG){hgClick(e);return}const t=e.target.closest('button');if(!t||!GP)return;if(t.dataset.show)return;const g=t.dataset.g;if(!g)return;e.stopPropagation();
  const {pk,D,dr,A}=gpCtx();const a=A[GP.i],x=a&&EX[a.id],sets=a&&dr.x[GP.i];
  if(g==='close'){gpClose();return}
+ if(g==='stall'){const sg=suggest(a.id,a);if(sg.stall){sets.forEach(q=>{if(!q.d)q.kg=sg.stall.back});saveDrafts();toast('Carga recuada para '+fmt(sg.stall.back)+' kg.');gpRender()}return}
  if(g==='voz'){ST.prof.voz=ST.prof.voz===false;saveProf();if(ST.prof.voz)say('Voz ligada.');else try{speechSynthesis.cancel()}catch(e){}gpRender();return}
  if(g==='skipwu'){gpWU(GP.i).forEach(q=>q.d=1);saveDrafts();gpRender();say(gpCue());return}
  if(g.startsWith('rir:')){const [,ii,jj2,vv]=g.split(':');const q=dr.x[+ii]&&dr.x[+ii][+jj2];if(q){q.rir=+vv;saveDrafts()}gpRender();return}
@@ -744,7 +768,7 @@ function vHoje(){
   const warm=x.comp&&i<2&&sg.kg?`<p class="warm">Aquecimento: ${x.eq==='bb'?'barra vazia × 10, ':''}${fmt(Math.round(sg.kg*.5))} kg × 5, ${fmt(Math.round(sg.kg*.75))} kg × 3. Não conta como série.</p>`:'';
   h+=`<article class="ex${done?' fin':''}" id="ex-${i}" data-i="${i}"><div class="exh"><button class="thumb" data-show="${a.id}" aria-label="Ver como fazer ${esc(x.n)}">${media(a.id)}</button><div>
   <h3>${esc(x.n)}</h3><p class="meta">${a.sets} × ${a.min===a.max?a.min:a.min+'–'+a.max} · descanso ${a.rest<60?a.rest+' s':mmss(a.rest)} · Vel. C/E ${cadTxt(a.cad)}${a.tech?`<span class="tag">${TECH[a.tech].n}</span>`:''}</p>${a.tech?`<p class="how"><b>${TECH[a.tech].n}:</b> ${TECH[a.tech].d}</p>`:''}
-  <p class="sug ${sg.cls||''}">${esc(sg.msg)}${x.eq==='bb'&&sg.kg?esc(perSide(sg.kg)):''}</p>${warm}${coachBox(a,i,sg,dr)}<div class="swap"><select data-tech="${i}" aria-label="Técnica de ${esc(x.n)}"><option value="">Técnica: ${a.tech?TECH[a.tech].n:'nenhuma'}</option><option value="none">Sem técnica</option>${Object.entries(TECH).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</select><select data-swap="${i}" aria-label="Trocar ${esc(x.n)} por outro exercício"><option value="">Trocar exercício…</option>${alts(a.id).map(k=>`<option value="${k}">${esc(EX[k].n)}</option>`).join('')}</select>${i>=D.base?`<button class="mini" data-rmx="${i-D.base}">Remover do treino</button>`:''}</div></div></div>
+  <p class="sug ${sg.cls||''}">${esc(sg.msg)}${x.eq==='bb'&&sg.kg?esc(perSide(sg.kg)):''}</p>${sg.stall&&!dr.x[i].some(q=>q.d)?`<button class="sec stallbtn" data-stall="${i}">Recuar para ${fmt(sg.stall.back)} kg hoje</button>`:''}${warm}${coachBox(a,i,sg,dr)}<div class="swap"><select data-tech="${i}" aria-label="Técnica de ${esc(x.n)}"><option value="">Técnica: ${a.tech?TECH[a.tech].n:'nenhuma'}</option><option value="none">Sem técnica</option>${Object.entries(TECH).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</select><select data-swap="${i}" aria-label="Trocar ${esc(x.n)} por outro exercício"><option value="">Trocar exercício…</option>${alts(a.id).map(k=>`<option value="${k}">${esc(EX[k].n)}</option>`).join('')}</select>${i>=D.base?`<button class="mini" data-rmx="${i-D.base}">Remover do treino</button>`:''}</div></div></div>
   <table class="sets"><thead><tr><th>Série</th><th>Anterior</th><th>kg</th><th>Reps</th><th><span class="vh">Feita</span></th></tr></thead><tbody>
   ${sets.map((s,j)=>{const pv=sg.prev[j];return `<tr class="${s.d?'ok':''}"><td>${j+1}</td><td class="prev">${pv?`<button class="pvb" data-cpv="${i}:${j}" title="Copiar para esta série">${fmt(pv[0])} × ${pv[1]}</button>`:'—'}</td>
   <td><div class="stp"><button class="sb" data-step="${i}:${j}:kg:-1" aria-label="Menos carga">−</button><input inputmode="decimal" aria-label="Carga série ${j+1}" data-i="${i}" data-j="${j}" data-k="kg" value="${esc(s.kg)}" placeholder="kg"><button class="sb" data-step="${i}:${j}:kg:1" aria-label="Mais carga">+</button></div></td>
@@ -794,7 +818,7 @@ function vEvolucao(){
  <div class="fig" style="min-height:260px"><svg id="chart" data-chart="e1rm" role="img" aria-label="Gráfico de 1RM estimado"></svg></div><p class="small">1RM estimado pela fórmula de Epley a partir da melhor série de cada treino.</p></section>
  <section class="panel"><h2>Índice de força</h2><p class="small">Soma do melhor 1RM estimado em agachamento, supino, terra, desenvolvimento e remada, semana a semana. Se a linha sobe, você está ficando mais forte.</p>${fig('forca','Índice de força')}</section>
  <section class="panel"><h2>Desempenho por treino</h2><p class="small">Variação do volume em relação à última vez que você fez o mesmo treino. Azul: melhor; vermelho: pior.</p>${fig('perf','Desempenho por treino')}</section>
- ${weekPanel()}${achPanel()}
+ ${weekPanel()}${stallPanel()}${achPanel()}
  <section class="panel"><h2>Séries por grupo muscular nesta semana</h2>${groupSets()}</section>
  <section class="panel"><h2>Constância</h2>${calHeat()}</section>
  <section class="panel"><h2>Cardio por semana</h2>${fig('cardio','Minutos de cardio por semana')}</section>
@@ -802,7 +826,7 @@ function vEvolucao(){
  <section class="panel"><h2>Volume por semana</h2>${weeks.map((w,i)=>`<div class="wk"><span>${w.slice(8)}/${w.slice(5,7)}</span><div class="tr"><i style="width:${(100*vol[i]/mx).toFixed(1)}%"></i></div><span>${fmt(vol[i],0)} kg</span></div>`).join('')}<p class="small">Volume = carga × repetições das séries feitas. Semanas começam na segunda.</p></section>
  <section class="panel"><h2>Recordes</h2><div class="scroll"><table class="data"><thead><tr><th>Exercício</th><th class="n">1RM est.</th><th class="n">Melhor série</th><th class="n">Data</th></tr></thead><tbody>
  ${ids.sort((a,b)=>B[b].v-B[a].v).map(i=>`<tr><td>${esc(EX[i].n)}</td><td class="n">${fmt(B[i].v,1)} kg</td><td class="n">${fmt(B[i].kg)} × ${B[i].r}</td><td class="n">${pdate(B[i].date).toLocaleDateString('pt-BR')}</td></tr>`).join('')}</tbody></table></div></section>
- <section class="panel"><h2>Histórico</h2><div class="scroll"><table class="data"><thead><tr><th>Data</th><th>Treino</th><th class="n">Séries</th><th class="n">Volume</th><th></th></tr></thead><tbody>
+ <section class="panel"><h2>Histórico</h2><div class="row" style="margin:0 0 10px"><button class="sec" data-csv>📊 Exportar planilha (CSV)</button><span class="small">Abre no Excel e no Google Planilhas: cada série numa linha.</span></div><div class="scroll"><table class="data"><thead><tr><th>Data</th><th>Treino</th><th class="n">Séries</th><th class="n">Volume</th><th></th></tr></thead><tbody>
  ${sorted.map(s=>`<tr><td class="n" style="text-align:left">${pdate(s.date).toLocaleDateString('pt-BR')}</td><td>${esc(s.dn)}<br><span class="small">${esc(PR[s.prog]?PR[s.prog].n:'')}${s.min?' · '+s.min+' min':''}${s.cardio?' · cardio '+s.cardio.min+' min':''}</span></td><td class="n">${s.ex.reduce((t,e)=>t+e.s.length,0)}</td><td class="n">${fmt(s.vol,0)} kg</td><td><button class="mini" data-share="${esc(s.id)}">Compartilhar</button> <button class="mini" data-del="${esc(s.id)}">Excluir</button></td></tr>`).join('')}</tbody></table></div></section>`+bwPanel();
 }
 function bwPanel(){const bw=[...(ST.prof.bw||[])].sort((a,b)=>a.d<b.d?1:-1);
@@ -844,7 +868,7 @@ function vPerfil(){const p=ST.prof,rec=recommend(p);const sel=(k,o)=>`<select da
  <section class="panel"><h2>Como o app se adapta</h2><ul style="margin:0;padding-left:20px"><li><b>Força:</b> nos exercícios multiarticulares, 3 repetições a menos na faixa e 1 minuto a mais de descanso.</li><li><b>Resistência:</b> faixas mais altas e descanso mais curto.</li><li><b>Iniciante:</b> no máximo 3 séries por exercício. <b>Avançado:</b> uma série extra nos isoladores.</li><li>O programa Força 5×5 mantém sempre o esquema original.</li></ul></section>
  <section class="panel"><h2>Backup dos dados</h2><p class="small">Seus treinos, medidas e fotos ficam só neste aparelho. Se o celular for trocado, formatado ou o navegador for limpo, eles se perdem. Exporte um backup toda semana e guarde no Google Drive.</p>
  <p class="small">${ST.prof.bk?'Último backup: '+new Date(ST.prof.bk).toLocaleDateString('pt-BR'):'Nenhum backup feito ainda.'}</p>
- <div class="row"><button class="pri" id="bexp">Exportar backup</button>${navigator.canShare?'<button class="sec" id="bshare">Enviar backup (Drive, WhatsApp…)</button>':''}<label class="sec up">Importar backup<input type="file" id="bimp" accept="application/json,.json" hidden></label></div>
+ <div class="row"><button class="pri" id="bexp">Exportar backup</button><button class="sec" data-csv>📊 Exportar planilha (CSV)</button>${navigator.canShare?'<button class="sec" id="bshare">Enviar backup (Drive, WhatsApp…)</button>':''}<label class="sec up">Importar backup<input type="file" id="bimp" accept="application/json,.json" hidden></label></div>
  <p class="small" style="margin-top:10px">Importar soma os treinos e as refeições do arquivo aos deste aparelho. Perfil, metas e plano passam a ser os do arquivo.</p></section>
  <section class="panel"><h2>Uso offline</h2><p class="small">O app já abre sem internet. Para ver as imagens de todos os exercícios na academia sem sinal, baixe tudo uma vez no Wi-Fi.</p>
  <div class="row"><button class="sec" id="offall">Baixar imagens para usar offline</button></div><p class="small" id="offmsg"></p><p class="small">Versão ${VERSAO_APP}</p></section>`}

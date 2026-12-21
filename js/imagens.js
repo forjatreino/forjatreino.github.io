@@ -7,7 +7,7 @@
    2. Acrescente o código na lista IMAGENS abaixo, entre aspas, com vírgula.
    Se o exercício tiver só uma imagem, use IMAGENS_UMA.
 */
-const VERSAO_APP = '1.14.0';
+const VERSAO_APP = '1.15.0';
 
 const IMAGENS = [
   'abdpeso',
