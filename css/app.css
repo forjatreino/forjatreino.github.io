@@ -599,3 +599,5 @@ details.manual>summary,details.lmore>summary{cursor:pointer;font-weight:700;min-
 .gpfeel .chip[aria-pressed=true]{background:#ff5a1f;color:#fff;border-color:#ff5a1f}
 .gpadv{background:rgba(255,90,31,.10);border-left:3px solid #ff5a1f;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:14px;text-align:left}
 .gpadv button{margin-top:4px}
+
+.gpadv .gpacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}

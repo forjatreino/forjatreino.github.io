@@ -937,10 +937,43 @@ function feelAdvice(f,a,q,sets,k){const x=EX[a.id],ld=isLoad(x.eq),kg=+q.kg||0,r
  if(f==='m')return {t:'Médio: carga certa. Mantenha e tente +1 repetição na próxima série.',v:'Carga certa. Mantenha.'};
  const low=r<a.min;if(ld&&kg&&low){const nk=Math.max(ic,Math.round(kg*.9/ic)*ic);return {t:left?`Difícil e abaixo de ${a.min} reps: baixe para ${fmt(nk)} kg e capriche na postura.`:`Difícil: no próximo treino comece com ${fmt(nk)} kg.`,kg:left?nk:null,v:`Difícil. ${left?'Baixe para '+fmt(nk)+' quilos.':''} Capriche na postura.`}}
  const c=(x.c||[])[0];return {t:`Difícil, mas dentro da faixa: mantenha a carga. ${c?'Atenção: '+c.charAt(0).toLowerCase()+c.slice(1)+'.':'Foque na postura.'}`,v:'Mantenha a carga e foque na postura.'}}
+
+/* ---------- sugestão inteligente por sensação ---------- */
+function feelSmart(f,a,q,sets,k){const x=EX[a.id],ld=isLoad(x.eq),kg=+q.kg||0,r=+q.r||0,N=sets.length,last=!sets.slice(k+1).some(z=>!z.d),first=k===0;
+ const ic=ld?incOf(x.eq)*(x.comp&&(x.eq==='bb'||x.eq==='mq')?2:1):0,goal=ST.prof.goal||'hip',prevF=sets.slice(0,k).map(z=>z.feel).filter(Boolean),pf=prevF[prevF.length-1];
+ const top=r>=a.max,low=r<a.min,mins=GP&&GP.t0?Math.round((Date.now()-GP.t0)/60000):0,heavyTech=['rp','drop','f','ft','amrap'].includes(a.tech);
+ const up=kg+ic,down=ld?Math.max(ic||1,Math.round(kg*.9/(incOf(x.eq)))*incOf(x.eq)):0,down5=ld?Math.max(incOf(x.eq),Math.round(kg*.95/incOf(x.eq))*incOf(x.eq)):0;
+ const T=[],acts=[];let v='';const fk=n=>fmt(n)+' kg',cue=(x.c||[])[k%Math.max(1,(x.c||[]).length)]||'';
+ if(f==='f'){
+  if(!ld){if(r>=a.max+5){T.push(`Fácil e ${r} reps: já dá para colocar carga (mochila, halter ou colete) ou trocar por uma variação mais difícil.`);v='Fácil. Hora de deixar mais difícil.'}
+   else{T.push(`Fácil: na próxima, desça em 3 segundos e pause 1 segundo embaixo. Fica bem mais difícil sem mudar o exercício.`);v='Fácil. Desça mais devagar na próxima.'}
+   if(!last)acts.push({l:'Ligar ritmo lento',a:'met'})}
+  else if(last){T.push(`Sobrou força na última série: no próximo treino comece com ${fk(up)}.`);if(mins<75)T.push('Se quiser aproveitar o dia, faça 1 série extra agora.');acts.push({l:'+ Série extra',a:'add'});v=`Ótimo. Próximo treino, ${fmt(up)} quilos.`}
+  else if(top||pf==='f'){T.push(`${top?`Fácil e chegou a ${r} reps`:'Fácil de novo'}: suba para ${fk(up)} na próxima série.`);T.push(`O ideal na faixa ${a.min}–${a.max} é terminar com 1–2 reps sobrando.`);acts.push({l:`Aplicar ${fk(up)}`,a:'kg',v:up});v=`Fácil. Suba para ${fmt(up)} quilos.`}
+  else{T.push(`Fácil com ${r} reps: mantenha ${fk(kg)} e vá até ${a.max} reps na próxima. Se ainda sobrar, aí sobe a carga.`);v=`Fácil. Busque ${a.max} repetições na próxima.`}
+  if(!x.comp&&a.rest>75&&!last){T.push('Em exercício isolado, 60 s de descanso já bastam quando a série foi fácil.');acts.push({l:'Descanso de 60 s aqui',a:'rest',v:60})}
+  if(goal==='for'&&x.comp&&ld&&!last&&!acts.some(z=>z.a==='kg')){T.push('Para força, prefira subir a carga a fazer reps além da faixa.');acts.push({l:`Aplicar ${fk(up)}`,a:'kg',v:up})}}
+ else if(f==='m'){
+  if(top){T.push(last?`Médio e bateu ${r} reps: no próximo treino suba para ${fk(up)}.`:`Médio e já no topo (${r} reps): mantenha ${fk(kg)}. Se a próxima também chegar a ${a.max}, suba na seguinte.`);v=last?`Próximo treino, ${fmt(up)} quilos.`:'Carga certa. Mantenha.'}
+  else if(low){T.push(`Médio, mas ${r} reps ficou abaixo de ${a.min}: a carga está no limite. Descanse um pouco mais antes da próxima.`);acts.push({l:'+30 s agora',a:'more',v:30});if(ld)acts.push({l:`Baixar para ${fk(down5)}`,a:'kg',v:down5});v='Carga no limite. Descanse mais um pouco.'}
+  else{const alvo=Math.min(a.max,r+1);T.push(last?'Médio na última: carga bem escolhida. Repita no próximo treino buscando +1 rep.':`Carga certa. Na próxima série, busque ${alvo} reps com a mesma técnica.`);v=last?'Carga bem escolhida.':`Carga certa. Busque ${alvo} repetições.`}
+  if(pf==='f')T.push('Ficou mais pesado que a série anterior: é o cansaço normal acumulando.');
+  if(a.tech==='pico')T.push('Mantenha os 2 s apertando no topo, mesmo quando cansar.');else if(a.tech==='exc')T.push('Não acelere a descida no fim: é ali que a técnica rende.');else if(cue&&!last)T.push('Lembrete: '+cue.charAt(0).toLowerCase()+cue.slice(1)+'.')}
+ else{
+  if(heavyTech&&last){T.push(`Difícil é o esperado em ${TECH[a.tech]?TECH[a.tech].n.toLowerCase():'técnica de falha'}. Bom trabalho.`);v='Difícil é o esperado aqui. Bom trabalho.'}
+  else if(low&&ld){T.push(`Difícil e só ${r} reps (meta ${a.min}–${a.max}): baixe para ${fk(down)} e faça repetições limpas.`);acts.push({l:`Aplicar ${fk(down)}`,a:'kg',v:down});if(!last)acts.push({l:'+30 s agora',a:'more',v:30});v=`Baixe para ${fmt(down)} quilos.`}
+  else if(low){T.push(`Difícil e ${r} reps: descanse mais e, se precisar, faça uma variação mais fácil ou parcial.`);acts.push({l:'+30 s agora',a:'more',v:30});v='Descanse mais um pouco.'}
+  else if(first&&!last&&ld){T.push(`Já difícil na 1ª série: hoje a carga pode estar alta. Tire 5% para fechar as próximas com boa técnica.`);acts.push({l:`Aplicar ${fk(down5)}`,a:'kg',v:down5});v=`Primeira já difícil. Tente ${fmt(down5)} quilos.`}
+  else if(pf==='d'&&!last&&ld){T.push(`Duas difíceis seguidas: baixe para ${fk(down5)} e dê +30 s de descanso.`);acts.push({l:`Aplicar ${fk(down5)}`,a:'kg',v:down5});acts.push({l:'+30 s agora',a:'more',v:30});v='Duas difíceis seguidas. Baixe um pouco a carga.'}
+  else if(last){T.push('Difícil na última série é sinal de carga bem escolhida. Mantenha no próximo treino.');v='Carga bem escolhida.'}
+  else{T.push(`Dentro da faixa: mantenha ${ld?fk(kg):'o exercício'} e descanse +30 s.`);acts.push({l:'+30 s agora',a:'more',v:30});v='Mantenha e descanse mais um pouco.'}
+  if(cue)T.push('Postura: '+cue.charAt(0).toLowerCase()+cue.slice(1)+'.');
+  if(mins>=25)T.push('💧 Beba água: no fim do treino a hidratação pesa no rendimento.')}
+ return {t:T.join(' '),v,acts}}
 /* ---------- modo treino guiado ---------- */
 let GP=null;
 function gpStep(eq){return isLoad(eq)?incOf(eq):1}
-function gpOpen(o){if(HG)return;try{if(MU.auto&&MU.list.length&&!muOn())muPlay()}catch(e){}o=o||{pk:ST.prof.prog,di:selDay};GP={src:o};const {D,dr}=gpCtx();const A=D.ex.map(adapt);
+function gpOpen(o){if(HG)return;setTimeout(()=>{if(GP&&!GP.t0)GP.t0=Date.now()},0);try{if(MU.auto&&MU.list.length&&!muOn())muPlay()}catch(e){}o=o||{pk:ST.prof.prog,di:selDay};GP={src:o};const {D,dr}=gpCtx();const A=D.ex.map(adapt);
  let i=dr.x.findIndex((s,k)=>!gpSk(dr,k)&&!s.every(q=>q.d));if(i<0)i=A.length;
  Object.assign(GP,{i,ph:i<A.length?'prep':'end',end:0,tot:0,id:0,pause:0,left:0});
  let el=document.getElementById('gp');if(!el){el=document.createElement('div');el.id='gp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Treino guiado');document.body.appendChild(el);
@@ -979,7 +1012,7 @@ function gpRender(){const el=document.getElementById('gp');if(!el||!GP)return;co
  if(GP.sub&&(GP.ph==='mini'||(GP.ph==='set'&&GP.sub.t!=='cl')))panel=subPanel(a,x,sets);
  else if(GP.ph==='prep')panel=`<div class="gpp"><div class="gpbar"><i id="gpbar"></i></div><b id="gpt" class="gpbig">10</b><span>Prepare-se!</span><div class="row"><button class="sec" data-g="go">Começar já</button></div></div>`;
  else if(GP.ph==='rest'){const nx=GP.next?`Próximo: ${esc(EX[A[GP.next.i].id].n)}`:wuP?'Próximo: aquecimento':(sets.some(q=>q.d)||!wu.length?`Próxima: série ${cur+1} de ${sets.length}`:'Agora: série 1 (carga de trabalho)');
-  const rr=GP.rirFor&&dr.x[GP.rirFor.i]&&dr.x[GP.rirFor.i][GP.rirFor.j];const fl=rr?(rr.rir==null?'':rr.rir>=3?'f':rr.rir>=1?'m':'d'):'';const rirH=rr?`<span class="gprq">Como foi a série?</span><div class="gpfeel">${[['f','😀 Fácil'],['m','🙂 Médio'],['d','😣 Difícil']].map(([k,l])=>`<button class="chip" data-g="feel:${GP.rirFor.i}:${GP.rirFor.j}:${k}" aria-pressed="${fl===k}">${l}</button>`).join('')}</div>${GP.adv?`<div class="gpadv">${GP.adv.t}${GP.adv.kg!=null?`<br><button class="mini" data-g="advok">Aplicar ${fmt(GP.adv.kg)} kg nas próximas</button>`:''}</div>`:''}`:'';const tipH=GP.tip?`<div class="gptip"><b>${GP.tip.ic}</b><span>${GP.tip.t}</span></div>`:'';
+  const rr=GP.rirFor&&dr.x[GP.rirFor.i]&&dr.x[GP.rirFor.i][GP.rirFor.j];const fl=rr?(rr.rir==null?'':rr.rir>=3?'f':rr.rir>=1?'m':'d'):'';const rirH=rr?`<span class="gprq">Como foi a série?</span><div class="gpfeel">${[['f','😀 Fácil'],['m','🙂 Médio'],['d','😣 Difícil']].map(([k,l])=>`<button class="chip" data-g="feel:${GP.rirFor.i}:${GP.rirFor.j}:${k}" aria-pressed="${fl===k}">${l}</button>`).join('')}</div>${GP.adv?`<div class="gpadv">${GP.adv.t}${GP.adv.acts&&GP.adv.acts.length?`<div class="gpacts">${GP.adv.acts.map((z,n)=>`<button class="mini" data-g="adv:${n}"${z.done?' disabled':''}>${z.done?'✓ ':''}${z.l}</button>`).join('')}</div>`:''}</div>`:''}`:'';const tipH=GP.tip?`<div class="gptip"><b>${GP.tip.ic}</b><span>${GP.tip.t}</span></div>`:'';
   panel=`<div class="gpp"><div class="gpbar"><i id="gpbar"></i></div><b id="gpt" class="gpbig">${mmss(GP.tot)}</b><span>Descanso · ${nx}</span>${rirH}${tipH}<div class="row"><button class="sec" data-g="pause">${GP.pause?'▶ Continuar':'❚❚ Pausar'}</button><button class="sec" data-g="add15">+15 s</button><button class="sec" data-g="skip">Pular</button></div></div>`}
  else if(wuP)panel=`<div class="gpp"><b class="gpmid">Aquecimento ${wj+1} de ${wu.length}</b><span>${wu[wj].r} reps com ${fmt(gpWkg(wu[wj].p,W0,x.eq))} kg · leve, não conta no volume</span><button class="pri big" data-g="done">Aquecimento feito ✓</button><button class="mini" data-g="skipwu">Pular aquecimento</button></div>`;
  else panel=done?`<div class="gpp"><b class="gpmid">Exercício concluído ✓</b><span>${GP.i+1<N?'Próximo: '+esc(EX[A[GP.i+1].id].n):'Último exercício do treino'}</span></div>`
@@ -1008,7 +1041,14 @@ function gpClick(e){if(HG){hgClick(e);return}const t=e.target.closest('button');
  if(g==='stall'){const sg=suggest(a.id,a);if(sg.stall){sets.forEach(q=>{if(!q.d)q.kg=sg.stall.back});saveDrafts();toast('Carga recuada para '+fmt(sg.stall.back)+' kg.');gpRender()}return}
  if(g==='voz'){ST.prof.voz=ST.prof.voz===false;saveProf();if(ST.prof.voz)say('Voz ligada.');else try{speechSynthesis.cancel()}catch(e){}gpRender();return}
  if(g==='skipwu'){gpWU(GP.i).forEach(q=>q.d=1);saveDrafts();gpRender();say(gpCue());return}
- if(g.startsWith('feel:')){const [,ii,jj2,f]=g.split(':'),ia=+ii,q=dr.x[ia]&&dr.x[ia][+jj2];if(q){q.rir=f==='f'?3:f==='m'?2:0;q.feel=f;saveDrafts();GP.adv=feelAdvice(f,A[ia],q,dr.x[ia],+jj2);GP.adv.i=ia;GP.adv.j=+jj2;say(GP.adv.v)}gpRender();return}
+ if(g.startsWith('feel:')){const [,ii,jj2,f]=g.split(':'),ia=+ii,q=dr.x[ia]&&dr.x[ia][+jj2];if(q){q.rir=f==='f'?3:f==='m'?2:0;q.feel=f;saveDrafts();GP.adv=feelSmart(f,A[ia],q,dr.x[ia],+jj2);GP.adv.i=ia;GP.adv.j=+jj2;say(GP.adv.v)}gpRender();return}
+ if(g.startsWith('adv:')){const ad=GP.adv,z=ad&&ad.acts[+g.slice(4)];if(!z||z.done)return;
+  if(z.a==='kg'){dr.x[ad.i].forEach((q,w)=>{if(w>ad.j&&!q.d)q.kg=z.v});saveDrafts();toast('Carga ajustada para '+fmt(z.v)+' kg.')}
+  else if(z.a==='more'){if(GP.ph==='rest'){GP.end+=z.v*1000;GP.tot+=z.v}toast('+'+z.v+' s de descanso.')}
+  else if(z.a==='rest'){const id=A[ad.i].id;ST.prof.restx=Object.assign({},ST.prof.restx,{[id]:z.v});saveProf();if(GP.ph==='rest'){const nl=Math.max(0,z.v-Math.round((GP.tot*1000-(GP.end-Date.now()))/1000));GP.end=Date.now()+nl*1000}toast('Descanso de '+EX[id].n+': '+mmss(z.v)+'.')}
+  else if(z.a==='add'){const st=dr.x[ad.i],l=st[st.length-1];st.push({kg:l?l.kg:'',r:'',d:0});saveDrafts();toast('Série extra adicionada.')}
+  else if(z.a==='met'){toast('Na próxima série, toque em 🎼 Ritmo para guiar a descida lenta.')}
+  z.done=1;gpRender();return}
  if(g==='advok'){const ad=GP.adv;if(ad&&ad.kg!=null){dr.x[ad.i].forEach((q,z)=>{if(z>ad.j&&!q.d)q.kg=ad.kg});saveDrafts();toast('Carga ajustada para '+fmt(ad.kg)+' kg.');GP.adv=Object.assign({},ad,{kg:null,t:ad.t+' ✓ Aplicado.'})}gpRender();return}
  if(g.startsWith('rir:')){const [,ii,jj2,vv]=g.split(':');const q=dr.x[+ii]&&dr.x[+ii][+jj2];if(q){q.rir=+vv;saveDrafts()}gpRender();return}
  if(g==='save'){const c=gpCtx(),o=GP.src;const fo=o.solo?{pk:'avulso',di:-1,D:c.D,dr:c.dr,key:o.solo.key}:{pk:o.pk,di:o.di};gpClose();finish(fo);return}
