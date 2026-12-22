@@ -846,30 +846,30 @@ async function muAdd(files){let n=0;for(const f of files){if(!/^audio\//.test(f.
   try{if(muHasDB())await FDB.fotoPut('mus:'+id,f);else MU.mem[id]=f;MU.list.push({id,n:f.name.replace(/\.[^.]+$/,'')});n++}catch(e){MU.mem[id]=f;MU.list.push({id,n:f.name.replace(/\.[^.]+$/,'')});n++}}
  muSave();toast(n?`${n} música${n>1?'s':''} adicionada${n>1?'s':''}.`:'Nenhum arquivo de áudio reconhecido.');muPanel()}
 function muFade(to){clearInterval(MU.ft);if(!MU.el)return;const from=MU.el.volume,t0=performance.now(),d=220;MU.ft=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/d);try{MU.el.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k>=1)clearInterval(MU.ft)},25)}
-function muDuck(ms){if(!MU.el||MU.el.paused)return;if(MU.el.volume>MU.vol*MU.low+.01||MU.ft)muFade(MU.vol*MU.low);clearTimeout(MU.dt);MU.dt=setTimeout(()=>{MU.ft=0;muFade(MU.vol)},ms)}
-async function muPlay(i){if(!MU.list.length){toast('Adicione músicas primeiro.');return}if(i!=null)MU.i=(i+MU.list.length)%MU.list.length;const t=MU.list[MU.i],b=await muBlob(t.id);
+function muDuck(ms){try{ytDuck(ms)}catch(e){}if(!MU.el||MU.el.paused)return;if(MU.el.volume>MU.vol*MU.low+.01||MU.ft)muFade(MU.vol*MU.low);clearTimeout(MU.dt);MU.dt=setTimeout(()=>{MU.ft=0;muFade(MU.vol)},ms)}
+async function muPlay(i){if(!MU.list.length){toast('Adicione músicas primeiro.');return}if(YTP)ytStop();if(i!=null)MU.i=(i+MU.list.length)%MU.list.length;const t=MU.list[MU.i],b=await muBlob(t.id);
  if(!b){toast('Música não encontrada neste aparelho. Adicione de novo.');MU.list.splice(MU.i,1);muSave();muPanel();return}
  if(!MU.el){MU.el=new Audio();MU.el.addEventListener('ended',()=>muNext());MU.el.addEventListener('play',muPaint);MU.el.addEventListener('pause',muPaint)}
  if(MU.url)URL.revokeObjectURL(MU.url);MU.url=URL.createObjectURL(b);MU.el.src=MU.url;MU.el.volume=MU.vol;try{await MU.el.play()}catch(e){}
  try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.n,artist:'FORJA · treino'});[['play',()=>MU.el.play()],['pause',()=>MU.el.pause()],['nexttrack',()=>muNext()],['previoustrack',()=>muPlay(MU.i-1)]].forEach(([a,f])=>navigator.mediaSession.setActionHandler(a,f))}}catch(e){}
  muPaint()}
 function muNext(){if(MU.shuf&&MU.list.length>1){let j;do{j=Math.floor(Math.random()*MU.list.length)}while(j===MU.i);muPlay(j)}else muPlay(MU.i+1)}
-function muToggle(){if(!MU.el||!MU.el.src)return muPlay();MU.el.paused?MU.el.play().catch(()=>{}):MU.el.pause()}
-const muOn=()=>!!(MU.el&&!MU.el.paused);
+function muToggle(){if(YTP){try{ytOn()?YTP.pauseVideo():YTP.playVideo()}catch(e){}return}if(!MU.el||!MU.el.src)return muPlay();MU.el.paused?MU.el.play().catch(()=>{}):MU.el.pause()}
+const muOn=()=>!!(MU.el&&!MU.el.paused)||(typeof ytOn==='function'&&ytOn());
 function muPaint(){document.querySelectorAll('[data-mus]').forEach(b=>{b.classList.toggle('muon',muOn())});const p=document.getElementById('mus');if(p&&!p.hidden)muPanel()}
 function muPanel(){let el=document.getElementById('mus');if(!el){el=document.createElement('div');el.id='mus';el.setAttribute('role','dialog');el.setAttribute('aria-label','Música no treino');document.body.appendChild(el);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b){if(e.target===el)el.hidden=true;return}e.stopPropagation();const m=b.dataset.m;
-   if(m==='close')el.hidden=true;else if(m==='toggle')muToggle();else if(m==='next')muNext();else if(m==='prev')muPlay(MU.i-1);else if(m==='shuf'){MU.shuf=!MU.shuf;muSave();muPanel()}
+   if(m==='close')el.hidden=true;else if(m==='ytsave'){const v=(document.getElementById('ytlink')||{}).value||'';if(v&&!/^https:\/\/\S+$/.test(v.trim())){toast('Cole um link que comece com https://');return}ST.prof.pl=v.trim();saveProf();toast(ytLink()?'Playlist salva.':v?'Link salvo (não parece do YouTube).':'Link removido.');muPanel()}else if(m==='ytplay'){const v=(document.getElementById('ytlink')||{}).value||'';if(v.trim()&&v.trim()!==ST.prof.pl){ST.prof.pl=v.trim();saveProf()}ytPlay()}else if(m==='ytopen')ytOpen();else if(m==='ytstop'){ytStop();muPanel()}else if(m==='toggle')muToggle();else if(m==='next')muNext();else if(m==='prev')muPlay(MU.i-1);else if(m==='shuf'){MU.shuf=!MU.shuf;muSave();muPanel()}
    else if(m==='auto'){MU.auto=!MU.auto;muSave();muPanel()}else if(m==='clear'){if(b.dataset.arm){if(MU.el)MU.el.pause();MU.list.forEach(t=>{delete MU.mem[t.id];try{FDB.fotoDel('mus:'+t.id)}catch(e){}});MU.list=[];muSave();muPanel()}else{b.dataset.arm=1;b.textContent='Confirmar?'}}
    else if(m.startsWith('p:'))muPlay(+m.slice(2));else if(m.startsWith('x:')){const k=+m.slice(2),t=MU.list[k];if(t){try{FDB.fotoDel('mus:'+t.id)}catch(e){}delete MU.mem[t.id];MU.list.splice(k,1);if(k<MU.i)MU.i--;muSave();muPanel()}}});
   el.addEventListener('input',e=>{if(e.target.id==='muvol'){MU.vol=+e.target.value;if(MU.el)MU.el.volume=MU.vol;muSave()}});
   el.addEventListener('change',e=>{if(e.target.id==='mufile'&&e.target.files.length){muAdd([...e.target.files]);e.target.value=''}})}
  const t=MU.list[MU.i];el.hidden=false;
  el.innerHTML=`<div class="mucard"><div class="muh"><b>🎵 Música no treino</b><button class="gpx" data-m="close" aria-label="Fechar">✕</button></div>
- ${MU.list.length?`<p class="munow">${muOn()?'Tocando':'Pausado'}: <b>${esc(t?t.n:'')}</b></p><div class="row muctl"><button class="sec" data-m="prev" aria-label="Anterior">⏮</button><button class="pri" data-m="toggle">${muOn()?'❚❚ Pausar':'▶ Tocar'}</button><button class="sec" data-m="next" aria-label="Próxima">⏭</button><button class="sec" data-m="shuf" aria-pressed="${MU.shuf}">🔀</button></div>
+ ${MU.list.length?`<p class="munow">${muOn()?'Tocando':'Pausado'}: <b>${esc(t?t.n:'')}</b></p><div class="row muctl"><button class="sec" data-m="prev" aria-label="Anterior">Anterior</button><button class="pri" data-m="toggle">${muOn()?'❚❚ Pausar':'▶ Tocar'}</button><button class="sec" data-m="next" aria-label="Próxima">Próxima</button><button class="sec" data-m="shuf" aria-pressed="${MU.shuf}">Aleatório</button></div>
  <label class="small">Volume<input id="muvol" type="range" min="0.05" max="1" step="0.05" value="${MU.vol}"></label>
  <ol class="mulist">${MU.list.map((x,k)=>`<li class="${k===MU.i?'on':''}"><button class="mini" data-m="p:${k}">${esc(x.n)}</button><button class="mini" data-m="x:${k}" aria-label="Remover ${esc(x.n)}">✕</button></li>`).join('')}</ol>`:'<p class="small">Escolha músicas salvas no seu celular (MP3, M4A…). Elas tocam dentro do app e o volume abaixa sozinho quando a voz fala ou o bipe toca.</p>'}
- <div class="row"><label class="sec up">+ Adicionar músicas<input id="mufile" type="file" accept="audio/*" multiple hidden></label>${MU.list.length?'<button class="mini" data-m="clear">Remover todas</button>':''}</div>
+ ${ytSection()}<p class="small" style="margin-top:12px"><b>Músicas do celular</b></p><div class="row"><label class="sec up">+ Adicionar músicas<input id="mufile" type="file" accept="audio/*" multiple hidden></label>${MU.list.length?'<button class="mini" data-m="clear">Remover todas</button>':''}</div>
 
  <p class="small">${muHasDB()?'As músicas ficam guardadas neste aparelho (não vão para o backup nem para a sincronização).':'Nesta versão as músicas valem só enquanto a página estiver aberta.'} Spotify e YouTube tocam em outro app e o FORJA não consegue mexer no volume deles.</p></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sgopen],[data-sgm],[data-sge],[data-sgalt],[data-sguse],[data-sgclose],[data-mus]');if(!t)return;
@@ -993,6 +993,33 @@ function fatHTML(L){if(!L||!L.length)return '';const mx=Math.max(...L.map(x=>x.s
  const lv=sc=>sc>=7?['alta','Fadiga alta','descanse cerca de 72 h']:sc>=3.5?['mod','Fadiga moderada','descanse cerca de 48 h']:['lev','Fadiga leve','pronto em cerca de 24 h'];
  return `<div class="fatb"><h3>Músculos que chegaram mais perto da fadiga</h3>${L.slice(0,7).map(x=>{const [c,t,d]=lv(x.sc);return `<div class="fatr ${c}"><span class="fg">${x.g}</span><span class="fbar"><i style="width:${Math.max(8,x.sc/mx*100)}%"></i></span><span class="fl"><b>${t}</b><small>${fmt(x.s,1)} séries · ${d}</small></span></div>`}).join('')}
  <p class="small">Calculado pelas séries de cada músculo (os auxiliares contam menos), pelo quanto elas foram difíceis (Fácil, Médio, Difícil) e pelas técnicas usadas. Evite treinar pesado de novo os músculos com fadiga alta antes do tempo indicado.</p></div>`}
+
+/* ---------- YouTube: dentro do FORJA ou no app ---------- */
+const YTOK=/github\.io$|^localhost$|^127\./.test(location.hostname);
+let YTP=null,YTR=null,YTF=0,YTT=0,YTV=0;
+function ytParse(u){u=String(u||'').trim();if(!/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//.test(u))return null;try{const x=new URL(u);const list=x.searchParams.get('list');let v=x.searchParams.get('v');if(!v&&x.hostname==='youtu.be')v=x.pathname.slice(1);return (list||v)?{list,v}:null}catch(e){return null}}
+const ytLink=()=>ytParse(ST.prof.pl);
+const ytOn=()=>{try{return !!(YTP&&YTP.getPlayerState&&YTP.getPlayerState()===1)}catch(e){return false}};
+function ytApi(){if(window.YT&&YT.Player)return Promise.resolve();if(YTR)return YTR;YTR=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{YTR=null;no()};document.head.appendChild(s);setTimeout(()=>no(),15000)});return YTR}
+function ytDock(on){let d=document.getElementById('ytdock');if(on&&!d){d=document.createElement('div');d.id='ytdock';d.innerHTML='<div id="ytp"></div><div class="ytbar"><span>YouTube · o volume abaixa sozinho na voz e nos bipes</span><button class="mini" data-yt="stop">Fechar música</button></div>';document.body.appendChild(d);
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-yt]');if(b&&b.dataset.yt==='stop'){e.stopPropagation();ytStop()}})}
+ document.body.classList.toggle('ytdock',!!on);if(!on&&d)d.remove()}
+async function ytPlay(){const L=ytLink();if(!L){toast('Cole primeiro o link de uma playlist do YouTube.');return}
+ if(!YTOK){toast('Aqui não dá para tocar o YouTube dentro do app. Use "Abrir no app do YouTube".');return}
+ try{if(MU.el&&!MU.el.paused)MU.el.pause()}catch(e){}
+ ytDock(true);const box=document.getElementById('mus');if(box)box.hidden=true;
+ try{await ytApi()}catch(e){ytDock(false);toast('Não consegui carregar o YouTube. Confira a internet.');return}
+ if(YTP){try{YTP.destroy()}catch(e){}YTP=null}
+ const pv={playsinline:1,rel:0,modestbranding:1,autoplay:1};if(L.list){pv.listType='playlist';pv.list=L.list}
+ YTP=new YT.Player('ytp',{width:'100%',height:'200',videoId:L.v||undefined,playerVars:pv,events:{onReady:e=>{YTV=Math.round(MU.vol*100);try{e.target.setVolume(YTV);e.target.playVideo()}catch(x){}},onStateChange:()=>{muPaint()},onError:()=>toast('O YouTube não deixou tocar este vídeo aqui. Tente abrir no app do YouTube.')}});muPaint()}
+function ytStop(){try{if(YTP)YTP.destroy()}catch(e){}YTP=null;ytDock(false);muPaint()}
+function ytFade(to){clearInterval(YTF);if(!YTP||!YTP.getVolume)return;let from;try{from=YTP.getVolume()}catch(e){return}const t0=performance.now();YTF=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/220);try{YTP.setVolume(Math.round(from+(to-from)*k))}catch(e){}if(k>=1)clearInterval(YTF)},25)}
+function ytDuck(ms){if(!ytOn())return;ytFade(Math.round(MU.vol*100*MU.low));clearTimeout(YTT);YTT=setTimeout(()=>ytFade(Math.round(MU.vol*100)),ms)}
+function ytOpen(){const u=ST.prof.pl;if(!plOk()){toast('Cole primeiro o link da playlist.');return}window.open(u,'_blank','noopener')}
+function ytSection(){const L=ytLink(),u=ST.prof.pl||'';
+ return `<div class="ytsec"><b>Playlist do YouTube</b><label class="small">Link da playlist (YouTube ou YouTube Music)<input id="ytlink" type="url" inputmode="url" placeholder="https://www.youtube.com/playlist?list=..." value="${esc(u)}"></label>
+ <div class="row"><button class="sec" data-m="ytsave">Salvar link</button>${L?`${YTOK?`<button class="pri" data-m="ytplay">${YTP?'Recomeçar aqui':'Tocar aqui no FORJA'}</button>`:''}<button class="sec" data-m="ytopen">Abrir no app do YouTube</button>`:''}${YTP?'<button class="mini" data-m="ytstop">Fechar YouTube</button>':''}</div>
+ <p class="small">${YTOK?'<b>Aqui no FORJA:</b> o vídeo fica numa faixa no alto da tela e o volume abaixa sozinho quando a voz fala ou o bipe toca. Precisa de internet, mostra os anúncios do YouTube e para se a tela apagar (o treino guiado mantém a tela acesa). ':''}<b>No app do YouTube:</b> toca com a tela apagada (precisa do Premium), mas o FORJA não controla o volume. O Android costuma abaixar sozinho quando a voz fala.</p></div>`}
 /* ---------- modo treino guiado ---------- */
 let GP=null;
 function gpStep(eq){return isLoad(eq)?incOf(eq):1}

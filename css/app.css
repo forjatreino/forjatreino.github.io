@@ -617,3 +617,10 @@ details.manual>summary,details.lmore>summary{cursor:pointer;font-weight:700;min-
 .fatr.alta .fbar i{background:#e5484d}.fatr.mod .fbar i{background:#ff9f1a}.fatr.lev .fbar i{background:#1f9d55}
 .fatr .fl{display:grid;line-height:1.15}.fatr .fl b{font-size:13px}.fatr .fl small{font-size:11px;color:#9aa0a6}
 @media(max-width:420px){.fatr{grid-template-columns:78px 1fr 118px}}
+
+/* rodada 12: YouTube */
+#ytdock{position:fixed;top:0;left:0;right:0;z-index:60;background:#000;box-shadow:0 4px 16px rgba(0,0,0,.6)}
+#ytdock #ytp,#ytdock iframe{display:block;width:100%;height:200px;border:0}
+#ytdock .ytbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;background:#111316;color:#cfd3d8;font-size:12px}
+body.ytdock #gp{top:240px}body.ytdock{padding-top:240px}body.ytdock #mus{top:240px}
+.ytsec{border-top:1px solid #2c2f34;margin-top:12px;padding-top:12px}.ytsec input{width:100%;margin-top:4px}
