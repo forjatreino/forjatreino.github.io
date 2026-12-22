@@ -638,7 +638,7 @@ function wkGroups(){const {cnt}=avSets(7);const gs=GROUPS.slice(1).filter(g=>g!=
 function weekStrip(){if(!ST.ses.length)return '';const k=wkStreak(),low=wkGroups().filter(x=>x.v<10).sort((a,b)=>a.v-b.v).slice(0,3);
  const dots=Array.from({length:k.m},(_,i)=>`<i class="${i<k.n?'on':''}"></i>`).join('');
  return `<a class="wkstrip" href="#evolucao"><div><p class="kick" style="margin:0">Sua semana</p><p class="wm"><span class="wkdots">${dots}</span> ${k.n}/${k.m} treinos${k.cur?` · 🔥 ${k.cur} ${k.cur>1?'semanas seguidas':'semana'}`:''}</p>${low.length?`<p class="small" style="margin:2px 0 0">Abaixo de 10 séries: ${low.map(x=>`${x.g} (${x.v})`).join(', ')}</p>`:'<p class="small" style="margin:2px 0 0">Todos os grupos na faixa ideal. 💪</p>'}</div><span class="wkgo">›</span></a>`}
-function weekPanel(){const k=wkStreak(),G=wkGroups();let svg='';try{const m=avMode;avMode='treino';svg=avatarSVG();avMode=m}catch(e){svg=''}
+function weekPanel(){const k=wkStreak(),G=wkGroups();const cnt=avSets(7).cnt,mv={};MMAP_G.slice(1).forEach(g=>mv[g]=Math.round(cnt[g]||0));const svg=mmapHTML(mv,'w','Mapa muscular da semana')+`<p class="mmleg"><span><i style="background:#3a3d44"></i>sem séries</span><span><i style="background:#a3482a"></i>poucas</span><span><i style="background:#ff5a1f"></i>10 a 20 (ideal)</span><span><i style="background:#e5484d"></i>acima de 20</span></p>`;
  const st=v=>v<10?'lo':v<=20?'ok':'hi';
  return `<section class="panel wkpanel"><h2>Mapa muscular da semana</h2><p class="small">Séries dos últimos 7 dias por músculo (exercícios auxiliares contam meia série). Faixa ideal: 10 a 20 séries.</p>
  <div class="wkgrid"><div class="wkav">${svg}</div><div class="wklist">${G.map(x=>`<div class="wkg ${st(x.v)}"><span>${x.g}</span><b>${x.v}</b><small>${x.v<10?'faltam '+(10-x.v):x.v<=20?'na faixa':'acima'}</small></div>`).join('')}</div></div>
@@ -991,7 +991,7 @@ function fatCalc(items){const F={},S={};const tf={rp:1.3,drop:1.3,ft:1.35,f:1.2,
  return Object.keys(F).map(g=>({g,sc:Math.round(F[g]*10)/10,s:Math.round(S[g]*10)/10})).sort((a,b)=>b.sc-a.sc)}
 function fatHTML(L){if(!L||!L.length)return '';const mx=Math.max(...L.map(x=>x.sc),1);
  const lv=sc=>sc>=7?['alta','Fadiga alta','descanse cerca de 72 h']:sc>=3.5?['mod','Fadiga moderada','descanse cerca de 48 h']:['lev','Fadiga leve','pronto em cerca de 24 h'];
- return `<div class="fatb"><h3>Músculos que chegaram mais perto da fadiga</h3>${L.slice(0,7).map(x=>{const [c,t,d]=lv(x.sc);return `<div class="fatr ${c}"><span class="fg">${x.g}</span><span class="fbar"><i style="width:${Math.max(8,x.sc/mx*100)}%"></i></span><span class="fl"><b>${t}</b><small>${fmt(x.s,1)} séries · ${d}</small></span></div>`}).join('')}
+ const mv={};L.forEach(x=>mv[x.g]=x.sc);return `<div class="fatb"><h3>Músculos que chegaram mais perto da fadiga</h3>${mmapHTML(mv,'f','Mapa de fadiga do treino')}${L.slice(0,7).map(x=>{const [c,t,d]=lv(x.sc);return `<div class="fatr ${c}"><span class="fg">${x.g}</span><span class="fbar"><i style="width:${Math.max(8,x.sc/mx*100)}%"></i></span><span class="fl"><b>${t}</b><small>${fmt(x.s,1)} séries · ${d}</small></span></div>`}).join('')}
  <p class="small">Calculado pelas séries de cada músculo (os auxiliares contam menos), pelo quanto elas foram difíceis (Fácil, Médio, Difícil) e pelas técnicas usadas. Evite treinar pesado de novo os músculos com fadiga alta antes do tempo indicado.</p></div>`}
 
 /* ---------- YouTube: dentro do FORJA ou no app ---------- */
@@ -1020,6 +1020,25 @@ function ytSection(){const L=ytLink(),u=ST.prof.pl||'';
  return `<div class="ytsec"><b>Playlist do YouTube</b><label class="small">Link da playlist (YouTube ou YouTube Music)<input id="ytlink" type="url" inputmode="url" placeholder="https://www.youtube.com/playlist?list=..." value="${esc(u)}"></label>
  <div class="row"><button class="sec" data-m="ytsave">Salvar link</button>${L?`${YTOK?`<button class="pri" data-m="ytplay">${YTP?'Recomeçar aqui':'Tocar aqui no FORJA'}</button>`:''}<button class="sec" data-m="ytopen">Abrir no app do YouTube</button>`:''}${YTP?'<button class="mini" data-m="ytstop">Fechar YouTube</button>':''}</div>
  <p class="small">${YTOK?'<b>Aqui no FORJA:</b> o vídeo fica numa faixa no alto da tela e o volume abaixa sozinho quando a voz fala ou o bipe toca. Precisa de internet, mostra os anúncios do YouTube e para se a tela apagar (o treino guiado mantém a tela acesa). ':''}<b>No app do YouTube:</b> toca com a tela apagada (precisa do Premium), mas o FORJA não controla o volume. O Android costuma abaixar sozinho quando a voz fala.</p></div>`}
+
+/* ---------- mapa muscular (imagem com cores-chave) ---------- */
+const MMAP_SRC='img/brand/mapa.png';
+const MMAP_G=['','Peito','Ombros','Bíceps','Tríceps','Antebraço','Abdômen','Costas','Pernas','Posterior','Glúteos','Panturrilha'];
+let MMD=null,MMP=null;
+function mmapLoad(){if(MMD)return Promise.resolve(MMD);if(MMP)return MMP;MMP=new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);MMD=x.getImageData(0,0,c.width,c.height);ok(MMD)};im.onerror=()=>{MMP=null;no()};im.src=MMAP_SRC});return MMP}
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+function mmapColor(mode,v){const base=[58,61,68];if(v==null||v<=0)return base;
+ if(mode==='f'){const c=v>=7?[229,72,77]:v>=3.5?[255,159,26]:[31,157,85];return mix(base,c,Math.min(1,.45+v/10))}
+ const t=Math.min(1,v/20);return v>20?[229,72,77]:mix(base,[255,90,31],.25+.75*t)}
+async function mmapPaint(cv){cv.dataset.ok=1;let D;try{D=await mmapLoad()}catch(e){cv.replaceWith(Object.assign(document.createElement('p'),{className:'small',textContent:'Não foi possível carregar o mapa muscular.'}));return}
+ let vals={};try{vals=JSON.parse(decodeURIComponent(cv.dataset.mmap||'{}'))}catch(e){}const mode=cv.dataset.mode||'w';
+ const cols=MMAP_G.map(g=>g?mmapColor(mode,vals[g]):null);cv.width=D.width;cv.height=D.height;const x=cv.getContext('2d'),o=x.createImageData(D.width,D.height),s=D.data,d=o.data;
+ for(let i=0;i<s.length;i+=4){const a=s[i+3];if(!a)continue;const lb=Math.round(s[i+1]/20);let r,g,b;
+  if(lb>0&&lb<12){[r,g,b]=cols[lb]}else{const L=s[i]/255,v=L>.6?40:Math.round(40+(.6-L)/.6*120);r=v;g=v+2;b=v+6}
+  d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=a}
+ x.putImageData(o,0,0)}
+function mmapHTML(vals,mode,alt){return `<figure class="mmapf"><canvas class="mmap" data-mode="${mode}" data-mmap="${encodeURIComponent(JSON.stringify(vals||{}))}" role="img" aria-label="${esc(alt||'Mapa muscular')}"></canvas><figcaption><span>Frente</span><span>Costas</span></figcaption></figure>`}
+new MutationObserver(()=>{document.querySelectorAll('canvas.mmap:not([data-ok])').forEach(mmapPaint)}).observe(document.documentElement,{childList:true,subtree:true});
 /* ---------- modo treino guiado ---------- */
 let GP=null;
 function gpStep(eq){return isLoad(eq)?incOf(eq):1}

@@ -624,3 +624,9 @@ details.manual>summary,details.lmore>summary{cursor:pointer;font-weight:700;min-
 #ytdock .ytbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;background:#111316;color:#cfd3d8;font-size:12px}
 body.ytdock #gp{top:240px}body.ytdock{padding-top:240px}body.ytdock #mus{top:240px}
 .ytsec{border-top:1px solid #2c2f34;margin-top:12px;padding-top:12px}.ytsec input{width:100%;margin-top:4px}
+
+/* rodada 13: mapa muscular */
+.mmapf{margin:0}.mmap{width:100%;height:auto;display:block}
+.mmapf figcaption{display:flex;justify-content:space-around;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9aa0a6;margin-top:4px}
+.mmleg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#9aa0a6;margin:6px 0 0}.mmleg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.fatb .mmapf{max-width:360px;margin:4px auto 10px}

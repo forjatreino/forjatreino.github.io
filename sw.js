@@ -1,6 +1,6 @@
 /* FORJA · service worker (uso offline e atualização).
    IMPORTANTE: sempre que publicar mudanças no app, aumente o número de VERSAO abaixo. */
-const VERSAO = 'forja-v1.23.0';
+const VERSAO = 'forja-v1.24.0';
 const IMG_CACHE = 'forja-img';
 // Imagens redesenhadas: saem do cache para o celular baixar a versão nova.
 const TROCADAS = ['polichinelo','agachsalto','skater','pularcorda','tuckjump'];
@@ -21,6 +21,7 @@ const BASE = [
   'img/icons/icon-192.png',
   'img/icons/favicon-48.png',
   'img/brand/logo.webp',
+  'img/brand/mapa.png',
   'img/brand/capa.webp',
   'img/brand/ban_treino.webp',
   'img/brand/ban_personal.webp',
