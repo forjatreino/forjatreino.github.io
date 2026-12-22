@@ -1028,6 +1028,7 @@ let MMD=null,MMP=null;
 function mmapLoad(){if(MMD)return Promise.resolve(MMD);if(MMP)return MMP;MMP=new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);MMD=x.getImageData(0,0,c.width,c.height);ok(MMD)};im.onerror=()=>{MMP=null;no()};im.src=MMAP_SRC});return MMP}
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 function mmapColor(mode,v){const base=[58,61,68];if(v==null||v<=0)return base;
+ if(mode==='c'){if(v<=0)return base;return mix(base,[31,197,110],Math.min(1,.3+v/6))}
  if(mode==='f'){const c=v>=7?[229,72,77]:v>=3.5?[255,159,26]:[31,157,85];return mix(base,c,Math.min(1,.45+v/10))}
  const t=Math.min(1,v/20);return v>20?[229,72,77]:mix(base,[255,90,31],.25+.75*t)}
 async function mmapPaint(cv){cv.dataset.ok=1;let D;try{D=await mmapLoad()}catch(e){cv.replaceWith(Object.assign(document.createElement('p'),{className:'small',textContent:'Não foi possível carregar o mapa muscular.'}));return}
@@ -1039,6 +1040,12 @@ async function mmapPaint(cv){cv.dataset.ok=1;let D;try{D=await mmapLoad()}catch(
  x.putImageData(o,0,0)}
 function mmapHTML(vals,mode,alt){return `<figure class="mmapf"><canvas class="mmap" data-mode="${mode}" data-mmap="${encodeURIComponent(JSON.stringify(vals||{}))}" role="img" aria-label="${esc(alt||'Mapa muscular')}"></canvas><figcaption><span>Frente</span><span>Costas</span></figcaption></figure>`}
 new MutationObserver(()=>{document.querySelectorAll('canvas.mmap:not([data-ok])').forEach(mmapPaint)}).observe(document.documentElement,{childList:true,subtree:true});
+
+/* ---------- Medidas: novo mapa ---------- */
+{const A0=avatarSVG;avatarSVG=function(){try{const ms=measSorted(),idx=ms.length?(avIdx<0||avIdx>=ms.length?ms.length-1:avIdx):-1,cur=idx>=0?avVals(ms[idx]):null,first=ms.length?avVals(ms[0]):null;
+ const v={};if(avMode==='treino'){const {cnt}=avSets(7);MMAP_G.slice(1).forEach(g=>v[g]=Math.round(cnt[g]||0))}
+ else if(first&&cur)for(const g in AVG){const n=AVG[g];if(typeof first[n]==='number'&&typeof cur[n]==='number'){const p=(cur[n]-first[n])/first[n]*100;v[g]=n==='cintura'?-p:p}}
+ return mmapHTML(v,avMode==='treino'?'w':'c',avMode==='treino'?'Séries por músculo nos últimos 7 dias':'Crescimento das medidas desde o início')}catch(e){return A0()}}}
 /* ---------- modo treino guiado ---------- */
 let GP=null;
 function gpStep(eq){return isLoad(eq)?incOf(eq):1}
@@ -1667,13 +1674,13 @@ function avatarPanel(){const ms=measSorted();const {cnt,last}=avSets(7);const ha
  const gs=GROUPS.slice(1).filter(g=>g!=='HIIT');
  const forgot=hasSes?gs.map(g=>{const d=last[g]?Math.round((pdate(today())-pdate(last[g]))/864e5):null;return [g,d]}).filter(([,d])=>d===null||d>=8).sort((a,b)=>(b[1]??999)-(a[1]??999)):[];
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
- return `<section class="panel avp"><div class="avhd"><div><span class="kick">Avatar</span><h2>Mapa muscular</h2><p class="small">${avMode==='treino'?'Os músculos acendem conforme as séries dos últimos 7 dias (as do músculo auxiliar contam meia série). Apagado = sem estímulo.':'Cada músculo acende conforme cresceu desde a primeira medida. Na cintura, acende quando diminui.'} As proporções vêm das suas medidas${ms.length?'':' (registre as medidas abaixo para o avatar ganhar o seu formato)'}.</p></div>
+ return `<section class="panel avp"><div class="avhd"><div><span class="kick">Avatar</span><h2>Mapa muscular</h2><p class="small">${avMode==='treino'?'Os músculos acendem conforme as séries dos últimos 7 dias (as do músculo auxiliar contam meia série). Apagado = sem estímulo.':'Cada músculo acende conforme cresceu desde a primeira medida. Na cintura, acende quando diminui.'} Em Crescimento, o mapa mostra quanto cada medida aumentou desde a primeira.</p></div>
  <div class="row" style="margin:0"><button class="chip" data-avm="treino" aria-pressed="${avMode==='treino'}">Treino da semana</button><button class="chip" data-avm="cresc" aria-pressed="${avMode==='cresc'}">Crescimento</button></div></div>
  <div class="avwrap"><div id="avbox">${avatarSVG()}</div>
  <div class="avside">${ms.length>1?`<label class="avsl"><span>Medida de <b id="avdl">${pdate(ms[idx].d).toLocaleDateString('pt-BR')}</b></span><input type="range" id="avd" min="0" max="${ms.length-1}" value="${idx}" aria-label="Escolher a data da medida"><span class="small">${pdate(ms[0].d).toLocaleDateString('pt-BR')} → ${pdate(ms[ms.length-1].d).toLocaleDateString('pt-BR')}</span></label>
  <label class="avck"><input type="checkbox" id="avg"${avGhost?' checked':''}> Contorno do início</label>
  <label class="avck"><input type="checkbox" id="ava"${avAmp?' checked':''}> Realçar diferenças 3×</label>`:''}
- <div class="avleg"><i style="background:${avColor(0)}"></i>${avMode==='treino'?'0 séries':'sem ganho'}<i style="background:${avColor(.5)}"></i>${avMode==='treino'?'~8':'+3%'}<i style="background:${avColor(1)};box-shadow:0 0 10px #ff6034"></i>${avMode==='treino'?'16+ séries':'+6% ou mais'}</div>
+ <div class="avleg"><i style="background:${avColor(0)}"></i>${avMode==='treino'?'0 séries':'sem ganho'}<i style="background:${avMode==='treino'?'#c0512b':'#2f8f5c'}"></i>${avMode==='treino'?'~10':'+3%'}<i style="background:${avMode==='treino'?'#ff5a1f':'#1fc56e'}"></i>${avMode==='treino'?'20 séries':'+6% ou mais'}</div>
  ${avMode==='treino'&&top.length?`<p class="small" style="margin:10px 0 0">Mais trabalhados: ${top.map(([g,v])=>`<b>${g}</b> (${fmt(v)})`).join(', ')}.</p>`:''}
  ${forgot.length?`<div class="avwarn"><b>Músculos esquecidos</b>${forgot.slice(0,5).map(([g,d])=>`<span>${g} · ${d===null?'nunca treinado':d+' dias'}</span>`).join('')}</div>`:''}
  </div></div></section>`}
