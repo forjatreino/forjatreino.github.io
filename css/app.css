@@ -609,3 +609,11 @@ details.manual>summary,details.lmore>summary{cursor:pointer;font-weight:700;min-
 .gptip b:empty{display:none}.gpplb{font-size:12px!important;color:#ffb38f;text-decoration:underline;min-width:0!important}
 .tlrow.lean[hidden]{display:none!important}
 .gpf>button{flex:1}.gpf>[data-g=endnow],.gpf>[data-h=endnow]{flex:.8}
+
+/* rodada 11: fadiga */
+.fatb{margin:14px 0 6px;text-align:left}.fatb h3{font-size:17px;margin:0 0 8px}
+.fatr{display:grid;grid-template-columns:92px 1fr 150px;gap:8px;align-items:center;margin:6px 0}
+.fatr .fg{font-weight:700}.fatr .fbar{height:10px;background:#2a2d33;border-radius:6px;overflow:hidden}.fatr .fbar i{display:block;height:100%;border-radius:6px}
+.fatr.alta .fbar i{background:#e5484d}.fatr.mod .fbar i{background:#ff9f1a}.fatr.lev .fbar i{background:#1f9d55}
+.fatr .fl{display:grid;line-height:1.15}.fatr .fl b{font-size:13px}.fatr .fl small{font-size:11px;color:#9aa0a6}
+@media(max-width:420px){.fatr{grid-template-columns:78px 1fr 118px}}

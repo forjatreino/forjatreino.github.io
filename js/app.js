@@ -561,7 +561,7 @@ let HG=null;
 function hgSeq(p){if(String(p).startsWith('hw_')){const h=HW[p.slice(3)],out=[];for(let v=0;v<h.v;v++)h.ex.forEach((id,i)=>{const last=v===h.v-1&&i===h.ex.length-1;out.push({id,s:h.w,h:1,r:v+1,rt:h.v,k:i+1,kt:h.ex.length});if(!last)out.push({s:h.r,nx:h.ex[(i+1)%h.ex.length]})});return out}
  return ctSeq(p).map(x=>Object.assign({},x))}
 function hgName(p){return String(p).startsWith('hw_')?HW[p.slice(3)].n:CARD[p].n}
-function hgOpen(p){try{if(MU.auto&&MU.list.length&&!muOn())muPlay()}catch(e){}if(CT.run)ctPause();HG={p,seq:hgSeq(p),i:-1,end:0,tot:10,pause:0,left:0,id:0,t0:0};
+function hgOpen(p){if(CT.run)ctPause();HG={p,seq:hgSeq(p),i:-1,end:0,tot:10,pause:0,left:0,id:0,t0:0};
  let el=document.getElementById('gp');if(!el){el=document.createElement('div');el.id='gp';el.setAttribute('role','dialog');document.body.appendChild(el);el.addEventListener('click',gpClick);el.addEventListener('change',gpChange)}
  el.setAttribute('aria-label','Cardio guiado');el.hidden=false;document.body.classList.add('gpon');ensureAC();try{if(!WL)wlOn(true)}catch(e){}hgStep(-1)}
 function hgStep(i){clearInterval(HG.id);HG.i=i;HG.lastB=0;if(i>=HG.seq.length){HG.ph='end';say('Concluído! Mandou bem.');beep1(880);try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}hgRender();return}
@@ -870,7 +870,7 @@ function muPanel(){let el=document.getElementById('mus');if(!el){el=document.cre
  <label class="small">Volume<input id="muvol" type="range" min="0.05" max="1" step="0.05" value="${MU.vol}"></label>
  <ol class="mulist">${MU.list.map((x,k)=>`<li class="${k===MU.i?'on':''}"><button class="mini" data-m="p:${k}">${esc(x.n)}</button><button class="mini" data-m="x:${k}" aria-label="Remover ${esc(x.n)}">✕</button></li>`).join('')}</ol>`:'<p class="small">Escolha músicas salvas no seu celular (MP3, M4A…). Elas tocam dentro do app e o volume abaixa sozinho quando a voz fala ou o bipe toca.</p>'}
  <div class="row"><label class="sec up">+ Adicionar músicas<input id="mufile" type="file" accept="audio/*" multiple hidden></label>${MU.list.length?'<button class="mini" data-m="clear">Remover todas</button>':''}</div>
- <label class="muauto"><input type="checkbox" data-m="auto" ${MU.auto?'checked':''}> Começar a tocar sozinha no treino guiado e no HIIT</label>
+
  <p class="small">${muHasDB()?'As músicas ficam guardadas neste aparelho (não vão para o backup nem para a sincronização).':'Nesta versão as músicas valem só enquanto a página estiver aberta.'} Spotify e YouTube tocam em outro app e o FORJA não consegue mexer no volume deles.</p></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sgopen],[data-sgm],[data-sge],[data-sgalt],[data-sguse],[data-sgclose],[data-mus]');if(!t)return;
  if(t.dataset.sgclose!==undefined){$('#modal').hidden=true;return}e.preventDefault();e.stopPropagation();
@@ -980,10 +980,23 @@ function noIcons(root){if(!root)return;const w=document.createTreeWalker(root,No
 {const R=hgRender;hgRender=function(){R();noIcons(document.getElementById('gp'))}}
 {const R=muPanel;muPanel=function(){R();noIcons(document.getElementById('mus'))}}
 const hgMin=()=>HG.early&&HG.t0?Math.max(1,Math.round((Date.now()-HG.t0)/60000)):Math.max(1,Math.round(HG.seq.reduce((t,x)=>t+x.s,0)/60));
+
+/* ---------- fadiga por músculo no fim do treino ---------- */
+function fatCalc(items){const F={},S={};const tf={rp:1.3,drop:1.3,ft:1.35,f:1.2,amrap:1.15,cl:1.1,exc:1.15,tempo:1.1,pico:1.1};
+ for(const it of items){const x=EX[it.id];if(!x||x.g==='Mobilidade'||x.g==='HIIT')continue;const n=it.sets.length;if(!n)continue;
+  const ri=it.sets.map(q=>q.rir==null?1.6:+q.rir),inten=ri.reduce((t,r)=>t+(r<=0?1.35:r<1.5?1.15:r<2.5?1:.8),0)/n;
+  const base=n*inten*(tf[it.tech]||1)*(x.comp?1.1:1);
+  const gs=[[x.g,1],...AUXW.filter(([g,re])=>g!==x.g&&re.test(x.m2||'')).map(([g])=>[g,.45])];
+  for(const [g,w] of gs){F[g]=(F[g]||0)+base*w;S[g]=(S[g]||0)+n*w}}
+ return Object.keys(F).map(g=>({g,sc:Math.round(F[g]*10)/10,s:Math.round(S[g]*10)/10})).sort((a,b)=>b.sc-a.sc)}
+function fatHTML(L){if(!L||!L.length)return '';const mx=Math.max(...L.map(x=>x.sc),1);
+ const lv=sc=>sc>=7?['alta','Fadiga alta','descanse cerca de 72 h']:sc>=3.5?['mod','Fadiga moderada','descanse cerca de 48 h']:['lev','Fadiga leve','pronto em cerca de 24 h'];
+ return `<div class="fatb"><h3>Músculos que chegaram mais perto da fadiga</h3>${L.slice(0,7).map(x=>{const [c,t,d]=lv(x.sc);return `<div class="fatr ${c}"><span class="fg">${x.g}</span><span class="fbar"><i style="width:${Math.max(8,x.sc/mx*100)}%"></i></span><span class="fl"><b>${t}</b><small>${fmt(x.s,1)} séries · ${d}</small></span></div>`}).join('')}
+ <p class="small">Calculado pelas séries de cada músculo (os auxiliares contam menos), pelo quanto elas foram difíceis (Fácil, Médio, Difícil) e pelas técnicas usadas. Evite treinar pesado de novo os músculos com fadiga alta antes do tempo indicado.</p></div>`}
 /* ---------- modo treino guiado ---------- */
 let GP=null;
 function gpStep(eq){return isLoad(eq)?incOf(eq):1}
-function gpOpen(o){if(HG)return;setTimeout(()=>{if(GP&&!GP.t0)GP.t0=Date.now()},0);try{if(MU.auto&&MU.list.length&&!muOn())muPlay()}catch(e){}o=o||{pk:ST.prof.prog,di:selDay};GP={src:o};const {D,dr}=gpCtx();const A=D.ex.map(adapt);
+function gpOpen(o){if(HG)return;setTimeout(()=>{if(GP&&!GP.t0)GP.t0=Date.now()},0);o=o||{pk:ST.prof.prog,di:selDay};GP={src:o};const {D,dr}=gpCtx();const A=D.ex.map(adapt);
  let i=dr.x.findIndex((s,k)=>!gpSk(dr,k)&&!s.every(q=>q.d));if(i<0)i=A.length;
  Object.assign(GP,{i,ph:i<A.length?'prep':'end',end:0,tot:0,id:0,pause:0,left:0});
  let el=document.getElementById('gp');if(!el){el=document.createElement('div');el.id='gp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Treino guiado');document.body.appendChild(el);
@@ -1008,7 +1021,7 @@ function gpRender(){const el=document.getElementById('gp');if(!el||!GP)return;co
  if(GP.i>=N||GP.ph==='end'){clearInterval(GP.id);let ns=0,vol=0;dr.x.forEach(sx=>sx.forEach(q=>{if(q.d){ns++;vol+=(+q.kg||0)*(+q.r||0)}}));const mins=dr.start?Math.max(1,Math.round((Date.now()-dr.start)/60000)):0;
   el.innerHTML=`<div class="gph"><button class="gpx" data-g="close" aria-label="Sair">Sair</button><span>Fim do treino</span></div><div class="gpbody gpend"><p class="kick">${esc(D.n)}</p><h2>Treino concluído!</h2>
   <div class="fgrid">${[['Tempo',mins+' min'],['Séries feitas',ns],['Volume',Math.round(vol).toLocaleString('pt-BR')+' kg'],['Calorias','~'+kcalOf(mins,5)+' kcal']].map(([l,v])=>`<div class="fc"><span>${l}</span><b>${v}</b></div>`).join('')}</div>
-  <p class="small">Calorias: ${kcalNote()}. 💧 Beba água e faça uma refeição com proteína nas próximas horas.</p>${GP.backI!=null&&ns?'<p class="small">Você encerrou antes do fim: serão salvas só as séries que você marcou como feitas.</p>':''}<p class="small">${ns?'Salve para registrar no histórico e atualizar as cargas do próximo treino.':'Nenhuma série foi marcada como feita, então não há o que salvar.'}</p></div><div class="gpf"><button class="sec" data-g="back">${GP.backI!=null?'Continuar treinando':'Voltar'}</button>${ns?'<button class="pri" data-g="save">Salvar treino</button>':'<button class="pri" data-g="close">Sair sem salvar</button>'}</div>`;return}
+  ${fatHTML(fatCalc(A.map((a,i)=>({id:a.id,tech:a.tech,sets:dr.x[i].filter(q=>q.d)}))))}<p class="small">Calorias: ${kcalNote()}. 💧 Beba água e faça uma refeição com proteína nas próximas horas.</p>${GP.backI!=null&&ns?'<p class="small">Você encerrou antes do fim: serão salvas só as séries que você marcou como feitas.</p>':''}<p class="small">${ns?'Salve para registrar no histórico e atualizar as cargas do próximo treino.':'Nenhuma série foi marcada como feita, então não há o que salvar.'}</p></div><div class="gpf"><button class="sec" data-g="back">${GP.backI!=null?'Continuar treinando':'Voltar'}</button>${ns?'<button class="pri" data-g="save">Salvar treino</button>':'<button class="pri" data-g="close">Sair sem salvar</button>'}</div>`;return}
  const a=A[GP.i],x=EX[a.id],sets=dr.x[GP.i],sg=suggest(a.id,a);const j=sets.findIndex(q=>!q.d);const cur=j<0?sets.length-1:j;const done=j<0;
  const rng=a.min===a.max?a.min:a.min+'–'+a.max;const note=(ST.prof.notes||{})[a.id]||'';
  const wu=gpWU(GP.i),wj=wu.findIndex(q=>!q.d),wuP=wj>=0&&!sets.some(q=>q.d),W0=+gpSetVal(sets[0],a,x,sg,0).kg||0;const pairs=gpPairs(A),pp=pairs[GP.i];
@@ -1445,7 +1458,7 @@ function summary(ses,prev,prs){const rows=ses.ex.map(e=>{const p=prev&&prev.ex.f
  const verdict=dv===null?'Primeiro registro deste treino: ele vira a sua referência.':dv>=3?'Desempenho acima do último: você está progredindo.':dv>-3?'Desempenho estável: mantenha e busque +1 repetição na próxima.':'Desempenho abaixo do último. Confira sono, alimentação e prontidão; um dia ruim é normal.';
  const nwA=achCheck();$('#mbody').innerHTML=`${achHTML(nwA)}<p class="kick" style="margin-top:4px">${esc(ses.dn)}</p><h2 style="font-size:40px">Treino concluído!</h2>
  <div class="tiles" style="margin-top:14px"><div class="tile">Volume<b>${fmt(ses.vol,0)}</b><span class="small">kg</span></div><div class="tile">Séries<b>${ses.ex.reduce((t,e)=>t+e.s.length,0)}</b></div><div class="tile">Duração<b>${ses.min||'—'}</b><span class="small">min</span></div><div class="tile">Calorias<b>~${ses.kcal||kcalOf(ses.min,5)}</b><span class="small">kcal</span></div><div class="tile">Desempenho<b class="${dv>0?'up':dv<0?'dn':''}">${dv===null?'—':(dv>0?'+':'')+fmt(dv,1)+'%'}</b><span class="small">volume vs. último</span></div></div>
- <p style="font-weight:600">${verdict}</p>${prs.length?`<p class="tag" style="font-size:15px;padding:6px 10px;margin:0 0 10px">Recorde em: ${prs.map(esc).join(', ')}</p>`:''}
+ <p style="font-weight:600">${verdict}</p>${fatHTML(ses.fat)}${prs.length?`<p class="tag" style="font-size:15px;padding:6px 10px;margin:0 0 10px">Recorde em: ${prs.map(esc).join(', ')}</p>`:''}
  ${ses.ex.length?`<table class="data"><thead><tr><th>Exercício</th><th class="n">Volume</th><th class="n">Força est.</th></tr></thead><tbody>${rows}</tbody></table>`:''}
  <div class="row"><button class="pri" data-share="${esc(ses.id)}">📤 Compartilhar</button><a class="sec lnkb" href="#evolucao" id="toevo">Ver gráficos</a><button class="sec" id="mclose2">Fechar</button></div>`;
  $('#modal').hidden=false}
@@ -2247,7 +2260,7 @@ function finish(o){o=o||{};const pk=o.pk||ST.prof.prog,di=o.di!=null?o.di:selDay
  if(prev&&ex.length){let a=0,b=0;for(const e of ex){const p=prev.ex.find(x=>x.id===e.id&&!!x.cl===!!e.cl);if(p){a+=e.s.reduce((t,q)=>t+q[0]*q[1],0);b+=p.s.reduce((t,q)=>t+q[0]*q[1],0)}}if(b>0)perf={dv:Math.round((a-b)/b*1000)/10}}
  const rs=dr.ready&&dr.ready.s&&dr.ready.e&&dr.ready.d?readyScore(dr.ready):null;
  const now=Date.now();const ses={id:'s'+now,ts:now,date:today(),prog:pk,day:di,dn:D.n,min:dr.start?Math.max(1,Math.round((now-dr.start)/60000)):0,ex,vol:Math.round(vol),kcal:kcalOf(dr.start?Math.max(1,Math.round((now-dr.start)/60000)):Math.round(ex.reduce((t,e)=>t+e.s.length,0)*2.5),5),...(cm?{cardio:cm}:{}),...(perf?{perf}:{}),...(rs!==null?{ready:rs}:{}),...(typeof dr.rpe==='number'?{rpe:dr.rpe}:{})};
- ST.ses.push(ses);saveSes(ses);delete DR[o.key||pk+':'+di];saveDrafts();
+ try{const fl=fatCalc(D.ex.map((e,i)=>({id:e[0],tech:e[5]||'',sets:dr.x[i].filter(q=>q.d&&q.kg!==''&&q.r!=='')})));if(fl.length)ses.fat=fl.slice(0,8)}catch(e){}ST.ses.push(ses);saveSes(ses);delete DR[o.key||pk+':'+di];saveDrafts();
  const prs=ex.filter(x=>{const b=Math.max(...x.s.map(q=>e1(q[0],q[1])));return before[x.id]&&b>before[x.id].v+.01}).map(x=>EX[x.id].n);
  selDay=null;$('#rest').hidden=true;clearInterval(R.id);
  if(CT.p==='wu'||CT.p==='cd')ctReset();route(true);window.scrollTo(0,0);summary(ses,prev,prs)}
