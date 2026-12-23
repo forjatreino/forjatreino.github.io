@@ -633,3 +633,44 @@ body.ytdock #gp{top:240px}body.ytdock{padding-top:240px}body.ytdock #mus{top:240
 
 /* rodada 14: medidas */
 #avbox .mmapf{max-width:620px;margin:0 auto}.avside label:has(#avg),.avside label:has(#ava){display:none}
+
+/* rodada 15: visual compacto (estilo GYM) */
+body{font-size:15px!important;line-height:1.45!important}
+h1,.sh{font-size:clamp(24px,5.4vw,34px)!important;line-height:1.1!important}
+.hero.lean h1{font-size:26px!important}h2{font-size:20px!important}h3{font-size:16px!important}
+.panel{padding:13px!important;border-radius:14px!important;margin-bottom:12px!important}
+.lead{font-size:14px!important}.small{font-size:13px}
+.pri,.sec{min-height:42px!important;font-size:15px!important;padding:8px 14px!important}
+.chip{min-height:36px!important;padding:5px 12px!important;font-size:14px!important;min-width:0}
+.big,.hero.lean .pri.big{min-height:48px!important;font-size:16px!important}
+.brand span{font-size:20px!important}.brand svg,.brand img{width:32px!important;height:32px!important}
+.icorow button{min-height:40px!important;font-size:13px!important;padding:4px!important}
+.lrow{grid-template-columns:28px 44px 1fr auto!important;padding:8px 10px!important}.lrow .ln{width:26px!important;height:26px!important;font-size:12px!important}.lrow .lt b{font-size:14px!important}
+.th{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#fff;display:block}.thn{display:grid;place-items:center;background:#24272c;color:#9aa0a6;font-weight:800}
+/* guiado */
+.gph{padding:8px 12px!important;gap:8px!important}.gph>span{font-size:15px!important;font-weight:800}
+.gpvoz,.gpx{min-height:34px!important;font-size:12px!important;border-radius:10px!important}
+.gpbody{padding:10px 14px 6px!important}.gpt1 h2{font-size:19px!important;line-height:1.15}
+.gpt1{background:#15171a;border:1px solid #2a2d33;border-left:3px solid #ff5a1f;border-radius:12px;padding:8px 10px}
+.gpmeta{font-size:13px}.gpm{margin:8px auto!important}
+#gp.isrest .gpm{max-width:min(220px,16vh)!important}
+.gpin{width:54px!important;min-height:38px!important;font-size:18px!important}.gps{padding:6px 8px!important}
+.gpbig{font-size:40px!important}.gpp{gap:4px!important}.gpf2{padding:8px 12px calc(8px + env(safe-area-inset-bottom))!important}
+.gpp .pri.big{min-height:46px!important}.gpfeel .chip{min-width:72px!important}.gpadv,.gptip{font-size:13px!important}
+.gpf>button{min-height:42px!important;font-size:14px!important}
+/* lista estilo GYM */
+.gpq{margin:16px 0 8px}.gpq h3{margin:0 0 8px}
+.gqr{display:grid;grid-template-columns:52px 1fr 26px;gap:10px;align-items:center;width:100%;text-align:left;background:#141518;border:1px solid #26282c;border-radius:12px;padding:8px 10px;margin:0 0 6px;color:inherit;min-height:0}
+.gqr .th{width:52px;height:52px}.gqr.cur{border-color:#ff5a1f;background:#1b1512}.gqr.ok{opacity:.6}.gqr.skipd{opacity:.4}
+.gqt{display:grid;gap:1px;min-width:0}.gqt b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gqt small{font-size:12px;color:#9aa0a6}
+.bdg{font-style:normal;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;justify-self:start;margin-bottom:2px}
+.bdg.run{background:#ff5a1f;color:#fff}.bdg.nx{background:#1f9d55;color:#fff}.bdg.ok{background:#2a2d33;color:#cfd3d8}.bdg.sk{background:#2a2d33;color:#9aa0a6}
+.ck{width:22px;height:22px;border:2px solid #4a4d55;border-radius:6px;display:grid;place-items:center;font-style:normal}.ck.on{background:#1f9d55;border-color:#1f9d55}.ck.on::after{content:'✓';color:#fff;font-size:13px}
+.gqr>.ck{width:22px!important;height:22px!important;min-height:0!important;align-self:center;justify-self:end;padding:0!important;box-sizing:border-box}
+.ck.add{border-color:#ff5a1f;color:#ff5a1f;font-weight:800}.gqadd{width:100%;margin-top:4px}
+.gpadd{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}.gpaddc{background:#111214;width:100%;max-height:86vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px}
+.gpaddq{width:100%;min-height:40px;margin:4px 0 10px;background:#0f1113;color:#fff;border:1px solid #3a3d42;border-radius:10px;padding:0 12px;font-size:15px}
+/* HIIT */
+.hgnx{display:grid;gap:4px;max-width:360px;margin:12px auto 0;text-align:left}.hgr{display:flex;justify-content:space-between;background:#141518;border:1px solid #26282c;border-left:3px solid #4fc3f7;border-radius:10px;padding:6px 10px;font-size:13px}.hgr.w{border-left-color:#ff5a1f}
+.gpbody.hg h2{font-size:24px!important}
+.remw{border-left:4px solid #1f9d55!important}
