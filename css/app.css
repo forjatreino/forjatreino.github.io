@@ -688,3 +688,10 @@ h1,.sh{font-size:clamp(24px,5.4vw,34px)!important;line-height:1.1!important}
 .accl .acr{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid #23262b;color:inherit;text-decoration:none}
 .accl .acr span{display:grid}.accl .acr small{color:#9aa0a6;font-size:12px}.accl .acr em{font-style:normal;font-size:12px;font-weight:800;color:#ff8a5c}.accl .acr.ok em{color:#1f9d55}
 .nbd{font-style:normal;background:#ff5a1f;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:0 6px;margin-left:6px;vertical-align:2px}
+
+/* rodada 17 */
+.wkc{background:linear-gradient(140deg,rgba(255,90,31,.16),#16181b 55%);border:1px solid rgba(255,90,31,.5);border-radius:14px;padding:14px;margin:0 0 12px}
+.wkc h2{margin:2px 0 10px;font-size:19px}.wkts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.wkt{background:#1d2024;border-radius:10px;padding:7px 8px;display:grid}.wkt span{font-size:11px;color:#9aa0a6}.wkt b{font-size:17px}.wkt small{font-size:11px;color:#ff8a5c}
+.wkm{font-size:13px;line-height:1.4;margin:6px 0;color:#d6d9dd}.wkc .row{margin-top:10px;flex-wrap:wrap;gap:8px}.wkc .row>*{min-height:38px!important}
+@media(max-width:420px){.wkts{grid-template-columns:repeat(2,1fr)}}

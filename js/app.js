@@ -1129,6 +1129,30 @@ function acompCard(){const L=acomp(),ok=L.filter(x=>x.ok).length,pend=L.filter(x
  return `<section class="acc"><div class="ring sm" style="--p:${pc}"><b>${ok}/${L.length}</b></div><div class="acct"><p class="kick" style="margin:0">Acompanhamento do Personal</p><p class="wm"><b>Próxima etapa:</b> ${esc(nx.t)}</p><p class="small">${esc(nx.sub)}${pend.length>1?' · faltam '+pend.length+' etapas':''}</p></div><a class="pri lnkb" href="${nx.go}">Fazer agora</a></section>`}
 function acompList(){const L=acomp(),ok=L.filter(x=>x.ok).length;return `<section class="panel accl"><h2>Seu acompanhamento: ${ok} de ${L.length} etapas</h2><p class="small">Quanto mais etapas em dia, mais preciso fica o ajuste semanal do plano.</p>${L.map(x=>`<a class="acr${x.ok?' ok':''}" href="${x.go}"><i class="ck${x.ok?' on':''}"></i><span><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></span><em>${x.ok?'Em dia':'Fazer'}</em></a>`).join('')}</section>`}
 function acompBadge(){const a=document.querySelector('#tabs a[href="#personal"]');if(!a)return;let n=0;try{n=acomp().filter(x=>!x.ok).length}catch(e){}let b=a.querySelector('.nbd');if(!n){if(b)b.remove();return}if(!b){b=document.createElement('i');b.className='nbd';a.appendChild(b)}b.textContent=n}
+
+/* ---------- aviso semanal ---------- */
+function wkTrain(end){const ds=new Set(Array.from({length:7},(_,i)=>shiftD(end,-i)));const L=ST.ses.filter(s=>ds.has(s.date)&&s.ex&&s.ex.length);
+ return {n:L.length,sets:L.reduce((t,s)=>t+s.ex.reduce((u,e)=>u+(e.s||[]).length,0),0),vol:L.reduce((t,s)=>t+(+s.vol||0),0),min:L.reduce((t,s)=>t+(+s.min||0),0),L}}
+function wkBest(end){const ini=shiftD(end,-6),prev={},now={};
+ ST.ses.forEach(s=>(s.ex||[]).forEach(e=>{if(!EX[e.id])return;const b=Math.max(0,...(e.s||[]).map(x=>e1(+x[0],+x[1])));const o=s.date>=ini&&s.date<=end?now:s.date<ini?prev:null;if(o&&b>(o[e.id]||0))o[e.id]=b}));
+ let best=null;Object.keys(now).forEach(k=>{if(prev[k]&&now[k]>prev[k]){const g=(now[k]/prev[k]-1)*100;if(!best||g>best.g)best={id:k,g}}});return best}
+function wkDue(){const t=today(),seen=ST.prof.wkSeen;if(seen)return Math.round((pdate(t)-pdate(seen))/864e5)>=7;
+ const first=ST.ses.filter(s=>s.ex&&s.ex.length).map(s=>s.date).sort()[0]||((ST.prof.bw||[]).map(x=>x.d).sort()[0]);return !!first&&Math.round((pdate(t)-pdate(first))/864e5)>=6}
+function weeklyCard(){if(!wkDue())return '';const d=today(),a=wkTrain(d),b=wkTrain(shiftD(d,-7)),bst=wkBest(d),planned=+ST.prof.days||PR[ST.prof.prog].days.length;
+ const dv=b.vol?Math.round((a.vol/b.vol-1)*100):null;let rv=null;try{rv=review()}catch(e){}
+ const msgs=[];
+ if(a.n>=planned)msgs.push(`Você fez todos os ${planned} treinos planejados. Excelente consistência.`);
+ else if(a.n)msgs.push(`${a.n} de ${planned} treinos. Nesta semana, tente encaixar ${planned-a.n===1?'mais um':'mais '+(planned-a.n)}: use a opção Tempo para treinos curtos.`);
+ else msgs.push('Nenhum treino nos últimos 7 dias. Recomece com um treino curto hoje: o importante é retomar o hábito.');
+ if(bst)msgs.push(`Maior evolução: ${EX[bst.id].n}, força estimada ${fmt(bst.g,0)}% acima do seu melhor anterior.`);
+ if(rv)rv.msgs.slice(0,2).forEach(x=>msgs.push(`<b>${x[0]}:</b> ${x[1]}`));
+ else msgs.push('Crie o plano do Personal para a revisão incluir peso, alimentação e ajustes de calorias.');
+ const tile=(l,v,s)=>`<div class="wkt"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+ return `<section class="wkc"><p class="kick" style="margin:0">Personal · revisão da semana</p><h2>Como foi sua semana</h2>
+ <div class="wkts">${tile('Treinos',a.n+'/'+planned,b.n?'antes: '+b.n:'')}${tile('Séries',a.sets,b.sets?'antes: '+b.sets:'')}${tile('Volume',fmt(a.vol/1000,1)+' t',dv!==null?(dv>0?'+':'')+dv+'%':'')}${rv&&rv.a.wAvg?tile('Peso médio',fmt(rv.a.wAvg,1)+' kg',rv.rate!==undefined?(rv.rate>0?'+':'')+fmt(rv.rate,2)+'%':''):tile('Minutos',a.min,'')}</div>
+ ${msgs.map(x=>`<p class="wkm">${x}</p>`).join('')}
+ <div class="row">${rv&&rv.act?`<button class="pri" data-rvapply data-wkok>Aplicar ajuste: ${rv.act.t}</button>`:''}<a class="${rv&&rv.act?'sec':'pri'} lnkb" href="#personal" data-wkok>${rv?'Ver revisão completa':'Criar meu plano'}</a><button class="sec" data-wkok>Entendi</button></div></section>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wkok]');if(!t)return;ST.prof.wkSeen=today();try{saveProf()}catch(x){}const c=document.querySelector('.wkc');if(c&&!t.hasAttribute('data-rvapply')&&t.tagName!=='A')c.remove()},true);
 /* ---------- modo treino guiado ---------- */
 let GP=null;
 function gpStep(eq){return isLoad(eq)?incOf(eq):1}
@@ -1272,7 +1296,7 @@ function vHoje(){
  <button class="pri" id="gpgo">▶ Começar treino guiado</button><div class="row"><button class="pri" id="finish">Concluir e salvar treino</button><button class="sec" id="reset">Recomeçar</button><button class="sec" id="wl" aria-pressed="${!!WL}">${WL?'Tela acesa ✓':'Manter tela acesa'}</button>${plOk()?`<a class="sec lnkb" href="${esc(ST.prof.pl)}" target="_blank" rel="noopener">♪ Minha playlist</a>`:`<a class="sec lnkb" href="#musica">♪ Música</a>`}<button class="sec" data-mus>🎵 Tocar no app</button><button class="sec" data-llean>Tela enxuta</button></div>
  <p class="tiph"><b>Dica do dia:</b> ${tipToday()[1]}</p></div>
  <div class="hfig">${media(A[ci].id)}<p class="cap"><span>${cur<0?'Tudo feito!':'Agora: '+esc(EX[A[ci].id].n)}</span><small>${IMG[A[ci].id]?'Toque no exercício para ver dicas':'Silhueta clara = posição final'}</small></p></div></section>`;
- const LEAN=ST.prof.lean!==false,tops=[remNote(),bkWarn(),whereStrip()].filter(Boolean);const ACC=(()=>{try{return acompCard()}catch(e){return ''}})();
+ const LEAN=ST.prof.lean!==false,tops=[remNote(),bkWarn(),whereStrip()].filter(Boolean);const ACC=(()=>{try{return weeklyCard()+acompCard()}catch(e){return ''}})();
  if(LEAN){h=(tops[0]?`<div class="lnote">${tops[0]}</div>`:'')+ACC+`<section class="hero lean"><p class="kick">${hello}${esc(P.n)}</p><h1>${esc(D.n)}</h1><p class="lead">${nex} exercícios · ${nsets} séries · ~${mins} min</p>
  ${P.days.length>1?`<div class="chips" role="group" aria-label="Escolher o treino do dia">${P.days.map((d,i)=>`<button class="chip" data-day="${i}" aria-pressed="${i===selDay}">${esc(d.n)}</button>`).join('')}</div>`:''}
  <button class="pri big" id="gpgo">▶ ${cur>0||dr.x.some(x=>x.some(q=>q.d))?'Continuar':'Começar'} treino guiado</button>
