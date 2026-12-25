@@ -674,3 +674,17 @@ h1,.sh{font-size:clamp(24px,5.4vw,34px)!important;line-height:1.1!important}
 .hgnx{display:grid;gap:4px;max-width:360px;margin:12px auto 0;text-align:left}.hgr{display:flex;justify-content:space-between;background:#141518;border:1px solid #26282c;border-left:3px solid #4fc3f7;border-radius:10px;padding:6px 10px;font-size:13px}.hgr.w{border-left-color:#ff5a1f}
 .gpbody.hg h2{font-size:24px!important}
 .remw{border-left:4px solid #1f9d55!important}
+
+/* rodada 16 */
+#gp.isrest .gpm{max-width:min(440px,40vh)!important}
+#gp.isrest .gpf2 .gpbig{font-size:30px!important}#gp.isrest .gpf2 .gpp>span{font-size:12px}
+#gp.isrest .gpf2 .gprq{font-size:12px;margin-top:2px}#gp.isrest .gpfeel .chip{min-height:30px!important;font-size:13px!important;padding:2px 10px!important}
+#gp.isrest .gpadv{font-size:12px!important;padding:5px 8px;margin:4px 0;line-height:1.3}#gp.isrest .gptip{font-size:12px!important;padding:5px 8px;margin:4px 0}
+#gp.isrest .gpf2 .row .sec{min-height:34px!important;font-size:13px!important}.gpf2{max-height:52vh;overflow:auto}
+.pkc{margin:6px 0 8px;padding-left:18px;font-size:13px;color:#cfd3d8}.pkt{font-size:13px;color:#9aa0a6;margin:4px 0 10px}.pkt b{color:#fff;font-size:16px}
+.acc{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:linear-gradient(120deg,rgba(31,157,85,.18),#16181b 60%);border:1px solid rgba(31,157,85,.55);border-radius:14px;padding:12px;margin:0 0 12px}
+.acc .wm{margin:2px 0 0;font-size:14px}.acc .small{margin:2px 0 0;font-size:12px}.acc .pri{min-height:38px!important;white-space:nowrap}
+@media(max-width:480px){.acc{grid-template-columns:auto 1fr}.acc .pri{grid-column:1/-1}}
+.accl .acr{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid #23262b;color:inherit;text-decoration:none}
+.accl .acr span{display:grid}.accl .acr small{color:#9aa0a6;font-size:12px}.accl .acr em{font-style:normal;font-size:12px;font-weight:800;color:#ff8a5c}.accl .acr.ok em{color:#1f9d55}
+.nbd{font-style:normal;background:#ff5a1f;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:0 6px;margin-left:6px;vertical-align:2px}
