@@ -695,3 +695,28 @@ h1,.sh{font-size:clamp(24px,5.4vw,34px)!important;line-height:1.1!important}
 .wkt{background:#1d2024;border-radius:10px;padding:7px 8px;display:grid}.wkt span{font-size:11px;color:#9aa0a6}.wkt b{font-size:17px}.wkt small{font-size:11px;color:#ff8a5c}
 .wkm{font-size:13px;line-height:1.4;margin:6px 0;color:#d6d9dd}.wkc .row{margin-top:10px;flex-wrap:wrap;gap:8px}.wkc .row>*{min-height:38px!important}
 @media(max-width:420px){.wkts{grid-template-columns:repeat(2,1fr)}}
+
+/* rodada 18 */
+.rtag{display:inline-block;font-size:11px;font-weight:700;color:#ff8a5c;background:rgba(255,90,31,.12);border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+.rgb{margin-top:14px;border-top:1px solid #2a2d32;padding-top:10px}.rgb h3{font-size:18px;margin:0 0 8px}
+.rgm{background:#1d2024;border-left:3px solid #ff5a1f;border-radius:10px;padding:10px 12px;margin-bottom:8px}.rgm b{display:block;font-size:16px}.rgm small{color:#9aa0a6;font-size:12px}.rgm p{margin:6px 0 0;font-size:14px;line-height:1.45}
+.rgo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.rgo .sec{display:grid;text-align:left;min-height:40px!important;padding:6px 10px!important;font-size:13px!important;line-height:1.25}.rgo .sec small{font-size:11px;color:#ff8a5c;font-weight:600}
+.rgp .rgr{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr 36px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.rgp .rgr b{text-align:right}
+.rgp .fbar,.rcr .fbar{height:8px;background:#23262b;border-radius:99px;overflow:hidden}.rgp .fbar i{display:block;height:100%;background:#ff5a1f;border-radius:99px}
+.rcc{background:#16181b;border:1px solid #2a2d32;border-radius:14px;padding:12px;margin:0 0 12px}.rch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rcps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rcp{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:#23262b}
+.rcp.hi,.rcr.hi .fl b{color:#ff6b6b}.rcp.hi{background:rgba(255,80,80,.14)}.rcp.md,.rcr.md .fl b{color:#ffb547}.rcp.md{background:rgba(255,181,71,.14)}.rcp.lo,.rcr.lo .fl b{color:#c9d36a}.rcp.lo{background:rgba(201,211,106,.12)}.rcp.ok,.rcr.ok .fl b{color:#3ccf7a}.rcp.ok{background:rgba(60,207,122,.12)}
+.rcw{font-size:13px;margin:8px 0 0;color:#ffd7c4;line-height:1.4}
+.rcr{display:grid;grid-template-columns:1fr 1.3fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #23262b}.rcr .fg{font-weight:700}.rcr .fl{display:grid}.rcr .fl small{font-size:12px;color:#9aa0a6}
+.rcx{margin-top:12px;font-size:14px;line-height:1.5}.rcx h3{font-size:16px;margin:12px 0 4px}.rcx ul{margin:0;padding-left:18px}
+.tlink{background:none;border:0;color:#ff8a5c;font-weight:700;font-size:13px;padding:4px 0;min-height:0!important;text-decoration:underline;cursor:pointer}
+.tov{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}.tov[hidden]{display:none}
+.tovc{background:#16181b;width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px 24px;color:#e8eaed}
+.tbd{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.bdg{font-size:12px;background:#23262b;border-radius:8px;padding:3px 8px;color:#cfd3d8}
+.tpara{font-size:15px;line-height:1.45;margin:6px 0}.tovc h4,.tgc h4{font-size:15px;margin:12px 0 4px;color:#ff8a5c}.tovc ol,.tgc ol{margin:0;padding-left:20px;line-height:1.5}.tovc p,.tgc p{line-height:1.45}
+.tex{background:#1d2024;border-radius:10px;padding:8px 10px;font-size:14px}
+.tgc{background:#16181b;border:1px solid #2a2d32;border-radius:12px;padding:10px 12px;margin:0 0 8px}.tgc summary{cursor:pointer;display:grid;gap:2px;list-style:none}.tgc summary::-webkit-details-marker{display:none}.tgc summary b{font-size:16px}.tgc summary b::after{content:' ›';color:#ff8a5c}.tgc[open] summary b::after{content:' ⌄'}
+.tgl{padding-left:20px;line-height:1.5;font-size:14px}.tgl li{margin-bottom:6px}
+.tpk{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #23262b;font-size:14px}.tpk .chip{margin:2px}
+@media(max-width:520px){.tpk{grid-template-columns:1fr}}
+.sh2{font-size:22px;margin:18px 0 4px}
